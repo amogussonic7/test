@@ -7,7 +7,7 @@ local gs = game:GetService("GeometryService")
 local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MahoragaAssets")
 
 if not assets then
-	assets = require(85913835035410):Clone()
+	assets = require(114799641881488):Clone()
 	assets.Name = "MahoragaAssets"
 	assets.Parent = game:GetService("ReplicatedStorage")
 end
