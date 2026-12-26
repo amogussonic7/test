@@ -1,0 +1,2952 @@
+--[[ ROBLOX 2283 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------]]
+local logService = game:GetService("LogService")
+local coroutine, task, type, next = coroutine, task, type, next
+local preloaded = {}
+
+local function PreloadRequire(ids, yield)
+	if type(ids) == "table" then
+		local a = {}
+		
+		for k, v in next, ids do
+			if not preloaded[v] then a[k]=v end
+		end
+		
+		ids = a
+		if #ids == 0 then return end
+	else
+		if preloaded[ids] then return end
+	end
+	
+	local thread = coroutine.running()
+	
+	logService.MessageOut:Once(function()
+		if type(ids) == "table" then
+			for k, v in next, ids do
+				preloaded[v] = true
+				task.spawn(pcall, require, v)
+			end 
+		else
+			preloaded[ids] = true
+			task.spawn(pcall, require, ids)
+		end
+
+		logService:ClearOutput()
+
+		if yield then
+			coroutine.resume(thread)
+		end
+	end)
+
+	task.spawn(print, "\0")
+
+	if yield then 
+		coroutine.yield()
+	end
+end
+
+PreloadRequire({ 14023164399, 14754596024 }, true)
+task.wait()
+
+local _, UI = require(14023164399)()
+local handle, birdUp = require(14754596024)()
+local birdUpTool
+local is2283 = true
+
+local function giveTool(owner, birdIndex, birds, birdHandles, maxBird, remainingCustom, birdRandomIndex)
+	local model, UI = handle:Clone(), UI:Clone()
+	local tool = Instance.new("Tool")
+	tool.Name = "twilight"
+	tool.ToolTip = "bird up"
+	tool.Grip = CFrame.Angles(0, math.rad(-90), math.rad(-180))
+	tool.CanBeDropped = false
+
+	model.Parent = tool
+	
+	local script = Instance.new("Script", model)
+
+	-- EXCLUDE ABOVE
+
+	local hit = CFrame.new()
+	local hasMouse = true
+	local setFOV = false
+	local peaceForAll = false 
+	local doingR = false
+	local rad = math.rad
+	local originalGrip = CFrame.Angles(rad(90), rad(90), rad(-90)) 
+	local sin = math.sin
+	local tool = script.Parent.Parent
+	local handle = script.Parent
+	local attackModels = handle.AttackModels:Clone() handle.AttackModels:Destroy() -- we dont want this
+	local swing = handle.swing
+	local birdSmash = handle.smash
+	local eyes = handle.Eyes:GetChildren()
+	local eyePool = {}
+
+	for k, v in next, eyes do 
+		eyePool[k] = v
+	end
+	--local birdSpawn = handle.spawn
+	local trail = handle.Blade.Trail
+	local plr = owner or tool.Parent.Parent
+	local backpack = plr:FindFirstChildOfClass("Backpack")
+	local char = plr.Character
+	local torso = char.Torso
+	local rootPart = char.HumanoidRootPart
+	local root = char.HumanoidRootPart.RootJoint
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	local rightArm = char["Right Arm"]
+	local rightShoulder = torso["Right Shoulder"]
+	local leftArm = char["Left Arm"]
+	local leftShoulder = torso["Left Shoulder"]
+	local rightLeg = char["Right Leg"]
+	local rightHip = torso["Right Hip"]
+	local leftLeg = char["Left Leg"]
+	local leftHip = torso["Right Hip"]
+	local head = char["Head"]
+	local neck = torso["Neck"]
+	local w2 = Instance.new("Weld", rightArm)
+	w2.C0 = CFrame.new(1, 0.5, 0, 0, 0, 1, 0, 1, -0, -1, 0, 0)
+	w2.C1 = CFrame.new(-0.5, 0.5, 0, 0, 0, 1, 0, 1, -0, -1, 0, 0)
+	w2.Part1 = rightArm
+	w2.Part0 = torso
+	w2.Enabled = false
+	local leftAW = Instance.new("Weld", leftArm)
+	leftAW.C0 = CFrame.new(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+	leftAW.C1 = CFrame.new(0.5, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+	leftAW.Part1 = leftArm
+	leftAW.Part0 = torso
+	leftAW.Enabled = false
+	local rightLW = Instance.new("Weld", rightLeg)
+	rightLW.C0 = CFrame.new(1, -1, 0, 0, 0, 1, 0, 1, -0, -1, 0, 0)
+	rightLW.C1 = CFrame.new(0.5, 1, 0, 0, 0, 1, 0, 1, -0, -1, 0, 0)
+	rightLW.Part1 = rightLeg
+	rightLW.Part0 = torso
+	rightLW.Enabled = false
+	local leftLW = Instance.new("Weld", leftLeg)
+	leftLW.C0 = CFrame.new(-1, -1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+	leftLW.C1 = CFrame.new(-0.5, 1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+	leftLW.Part1 = leftLeg
+	leftLW.Part0 = torso
+	leftLW.Enabled = false
+	local neckW = Instance.new("Weld", head)
+	neckW.C0 = CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+	neckW.C1 = CFrame.new(0, -0.5, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+	neckW.Part1 = head
+	neckW.Part0 = torso
+	neckW.Enabled = false
+	local rootW = Instance.new("Weld", torso)
+	rootW.C0 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+	rootW.C1 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+	rootW.Part1 = torso
+	rootW.Part0 = char.HumanoidRootPart
+	rootW.Enabled = false
+	local joints = {
+		root = rootW,
+		leftA = leftAW,
+		rightA = w2,
+		leftL = leftLW,
+		rightL = rightLW,
+		neck = neckW
+	}
+	local joints2 = {
+		root = root,
+		leftA = leftShoulder,
+		rightA = rightShoulder,
+		leftL = leftHip,
+		rightL = rightHip,
+		neck = neck
+	}
+	local originalC0 = {
+		root = rootW.C0,
+		leftA = leftAW.C0,
+		rightA = w2.C0,
+		leftL = leftLW.C0,
+		rightL = rightLW.C0,
+		neck = neckW.C0
+	}
+	local customAttacks = {}
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = "EV"
+	remote.Parent = handle
+
+	local tweenService = game:GetService("TweenService")
+	local players = game:GetService("Players")
+	local disabling = {}
+	local debugMode = false
+	local cooldownE = false
+	local mergeP2Reach = false
+	local equipped = false
+	local merged = false
+	local cooldown = false
+	local attacks = {}
+	local i = 0
+	local swapped = false
+	local playerAdded = true
+	local lerpClock = {}
+	local swinging = false
+	local damage = 48
+	local hits = {}
+	local hits2 = {}
+	local rng = Random.new()
+	local M1combo = 0
+	local cooldowns = {}
+	local didSwing = false
+	local groundSmashed = false
+	local customs = { "tiltedScale", "punishment", "brilliantEyes" }
+	local titles = { "Tilted Scale", "Punishment", "Brilliant Eyes" }
+	local selectedCustom = birdRandomIndex
+	local rCallback
+
+	local Frame = 0
+	local ignore = { handle, char }
+	local removeModels = {}
+	--[[local modelHighlight = Instance.new("Highlight", char)
+	modelHighlight.FillTransparency = 1
+	modelHighlight.OutlineTransparency = 1]]
+	
+	--ls:SetAttribute("keys", "e|"..(birdIndex == 0 and "r|f|c" or (#birds == 2 and "r|f" or "r")))
+
+	cooldowns.e = 0
+	cooldowns.tiltedScale = 0
+	cooldowns.punishment = 0
+	cooldowns.brilliantEyes = 0
+
+	if is2283 then
+		tool.Parent = owner.Backpack
+	else
+		ls:SetAttribute("keys", "e|"..(birdIndex == 0 and "r|f|c" or (#birds == 2 and "r|f" or "r")))
+		--ls:SetAttribute("keyTitles", )
+		ls.Disabled = false
+		ls.Parent = handle 
+	end
+
+	table.insert(birdHandles, { handle, plr })
+
+	task.defer(function()
+		for k, v in next, birdHandles do
+			if v[2].Character and v[2] ~= plr then 
+				table.insert(ignore, v[1])
+				table.insert(ignore, v[2].Character)
+			end
+		end
+	end)
+
+	task.delay(0, function()
+		local ls = NLS([==[
+		game:service'StarterGui':SetCoreGuiEnabled("Backpack", true)
+		if not script:GetAttribute("keys") then task.wait() end
+local handle = script.Parent.Parent
+local tool = handle.Parent
+local remote = handle:FindFirstChildOfClass("RemoteEvent") or handle:WaitForChild("EV")
+local mouse = game:GetService("Players").LocalPlayer:GetMouse()
+local playerGui = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
+local plr = game:GetService("Players").LocalPlayer
+local char = plr.Character 
+local backpack = plr:FindFirstChildOfClass("Backpack")
+local UIS = game:GetService("UserInputService")
+local contextActionService = game:GetService("ContextActionService")
+local actionKeys = (script:GetAttribute("keys") or ""):split("|")
+local actionIndex = {}
+local ID = game:GetService("HttpService"):GenerateGUID(true)..":"
+local roles = (script:GetAttribute("roles") or "j|p|b"):split("|")
+
+if not char or not backpack then return end
+
+local canUse = tool.Parent ~= backpack
+
+script:Destroy()
+
+tool.Equipped:Connect(function()
+	canUse = true
+	
+	for k, v in next, actionKeys do 
+		pcall(function()
+			contextActionService:UnbindAction(ID..v)
+		end)
+		
+		actionIndex[v] = true
+		contextActionService:BindAction(ID..v, function(name, state, obj)
+			if state == Enum.UserInputState.Begin then
+				if not canUse then
+					return
+				end
+
+				remote:FireServer({
+					method = "key",
+					data = v
+				})
+			end
+		end, true, Enum.KeyCode[v:upper()])
+		contextActionService:SetTitle(ID..v, v:upper())
+	end
+end)
+
+tool.Unequipped:Connect(function()
+	canUse = false
+	
+	for k, v in next, actionKeys do 
+		contextActionService:UnbindAction(ID..v)
+	end
+end)
+
+tool.Destroying:Once(function()
+	for k, v in next, actionKeys do 
+		contextActionService:UnbindAction(ID..v)
+	end
+end)
+
+mouse.Button1Down:Connect(function()
+	if not canUse then return end
+	remote:FireServer({
+		method = "click"
+	})
+end)
+
+mouse.KeyDown:Connect(function(key)
+	if not canUse then return end
+	if actionIndex[key] then return end
+	remote:FireServer({
+		method = "key",
+		data = key
+	})
+end)
+
+remote.OnClientEvent:Connect(function(method, ...)
+	if method == "FOV" then
+		local value, time, style, dir = ...
+		local camera = workspace.CurrentCamera
+		
+		if not camera then return end 
+		
+		local tween = game:GetService("TweenService"):Create(camera, TweenInfo.new(time, style, dir), {
+			FieldOfView = value
+		})
+		
+		tween:Play()
+	end
+end)
+
+task.spawn(pcall, function()
+	if #roles == 3 then return end
+	
+	local chosen = Instance.new("Frame")
+	local UIListLayout = Instance.new("UIListLayout")
+	local UIStroke = Instance.new("UIStroke")
+	local Choose = Instance.new("ScreenGui")
+	chosen.Name = "chosen"
+	chosen.Parent = Choose
+	chosen.AnchorPoint = Vector2.new(0.5, 0.5)
+	chosen.BackgroundColor3 = Color3.new(1, 1, 1)
+	chosen.BackgroundTransparency = 1
+	chosen.BorderColor3 = Color3.new(0, 0, 0)
+	chosen.BorderSizePixel = 0
+	chosen.Position = UDim2.new(0.5, 0, 0, 160)
+	chosen.Size = UDim2.new(0, 500, 0, 80)
+	UIListLayout.Parent = chosen
+	UIListLayout.FillDirection = Enum.FillDirection.Horizontal
+	UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	UIListLayout.Padding = UDim.new(0, 10)
+	Choose.IgnoreGuiInset = true
+	Choose.Name = "Choose"
+	Choose.Parent = playerGui
+	Choose.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	
+	for k, v in next, roles do 
+		local frame = Instance.new("ImageLabel")
+		local image = Instance.new("ImageLabel")
+		local UIStroke = Instance.new("UIStroke")
+		frame.LayoutOrder = k 
+
+		frame.Name = "judgement"
+		frame.Parent = chosen
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.BackgroundColor3 = Color3.new(0.121569, 0.121569, 0.121569)
+		frame.BackgroundTransparency = 0.30000001192092896
+		frame.BorderColor3 = Color3.new(1, 0.835294, 0.501961)
+		frame.BorderSizePixel = 0
+		frame.Position = UDim2.new(0.5, 0, 1, -160)
+		frame.Size = UDim2.new(0, 80, 0, 80)
+		frame.Image = "rbxassetid://14755638811"
+		frame.ScaleType = Enum.ScaleType.Slice
+		frame.SliceCenter = Rect.new(Vector2.new(251, 200), Vector2.new(773, 376))
+		image.Name = "Image"
+		image.Parent = frame
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.BackgroundColor3 = Color3.new(0.211765, 0.211765, 0.211765)
+		image.BackgroundTransparency = 1
+		image.BorderColor3 = Color3.new(0, 0, 0)
+		image.BorderSizePixel = 0
+		image.Position = UDim2.new(0.5, 0, 0.5, 0)
+		image.Size = UDim2.new(0.8, 0, 0.8, 0)
+		image.Image = v == "b" and "rbxassetid://10762063441" or (v == "j" and "rbxassetid://6919725142" or "rbxassetid://7407568873")
+		image.ImageTransparency = 0.1
+		
+		UIStroke.Parent = frame
+		UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		UIStroke.Color = Color3.new(1, 0.54902, 0)
+		UIStroke.LineJoinMode = Enum.LineJoinMode.Miter
+		UIStroke.Thickness = 2
+		UIStroke.Transparency = 0.8
+		
+		task.delay(1, function()
+			local t = game:GetService("TweenService")
+			local tween = t:Create(image, TweenInfo.new(3), { ImageTransparency = 1 })
+			local tween2 = t:Create(frame, TweenInfo.new(3), { ImageTransparency = 1, BackgroundTransparency = 1 })
+			local tween3 = t:Create(UIStroke, TweenInfo.new(3), { Transparency = 1 })
+			
+			tween:Play()
+			tween2:Play()
+			tween3:Play()
+		end)
+	end
+
+	task.delay(5, pcall, game.Destroy, Choose)
+end)
+
+local lastHit = mouse.Hit
+local lastEnabled = UIS.MouseEnabled
+
+while true do 
+	task.wait(1 / 30)
+	
+	if tool.Parent ~= backpack and tool.Parent ~= char then
+		break
+	end
+	
+	if canUse then
+		if lastHit ~= mouse.Hit or lastEnabled ~= UIS.MouseEnabled then
+			lastHit = mouse.Hit
+			lastEnabled = UIS.MouseEnabled
+			
+			remote:FireServer({
+				method = "mouse",
+				data = {
+					hasMouse = UIS.MouseEnabled,
+					hit = mouse.Hit
+				}
+			})
+		end
+	end
+end
+
+	]==], script)
+		local R = {"j", "p", "b"}
+		local roles = R[selectedCustom]
+		if #birds == 2 then 
+			roles = roles.."|"..R[remainingCustom]
+		end
+		ls:SetAttribute("keys", "e|"..(birdIndex == 0 and "r|f|c" or (#birds == 2 and "r|f" or "r")))
+		ls:SetAttribute("roles", birdIndex == 0 and "j|p|b" or roles)
+	end)
+	
+	if birdIndex == 0 or birdIndex == maxBird then
+		local reverseBird = {}
+		
+		for k, v in next, birds do
+			reverseBird[v.player] = true
+		end
+		
+		task.delay(0, function()
+			for k, v in next, UI.Music:GetChildren() do
+				pcall(function()
+					v.HighGain = 2.5
+					v.MidGain = 2.5
+					v.LowGain = 2.5
+				end)
+			end
+			UI.Music.Volume = 0.5
+			UI.Music.SoundId = "rbxassetid://14830029383"--"rbxassetid://14641421384"
+			local function handlePlayer(v)
+				if (game.PlaceId == 11510416200 or game.PlaceId == 8769702035) and not reverseBird[v] then
+					return
+				end
+				local pGui = v:FindFirstChildOfClass("PlayerGui") or v:WaitForChild("PlayerGui")
+				local ls = NLS([==[
+			script:WaitForChild("T")
+local birds = {}
+local originalBirds = 0
+
+for k, v in next, script:GetChildren() do 
+	if v.Name == "Player" then
+		originalBirds = originalBirds + 1
+		local plr = v.Value
+		if not v.Handle.Value then task.wait(.1) end
+		if plr and plr.Character and plr.Backpack and v.Handle.Value then 
+			table.insert(birds, { plr = plr, handle = v.Handle.Value, tool = v.Handle.Value.Parent, char = plr.Character, backpack = plr:FindFirstChildOfClass("Backpack") })
+		end
+	end
+end
+
+local UI = script.T:Clone()
+local ui, sides
+local transparency = 1
+local playerGui = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
+local ply = game:GetService("Players").LocalPlayer
+
+if #birds == 0 then return end
+
+script:Destroy()
+
+local i = 0 
+
+function lerp(a, b, i)
+	return a + (b - a) * i
+end
+
+local colors = {
+	Color3.fromRGB(255, 1, 0),
+	Color3.fromRGB(255, 85, 0)
+}
+
+local images = {
+	"rbxassetid://14076535502",
+	"rbxassetid://14076535690"
+}
+
+function alphaFromStep(alpha, step) -- Jack_Hase2 made
+	return (1 - (((1 - alpha) ^ 60) ^ step))
+end
+
+local currentID = "Trumpet_"..game:GetService("HttpService"):GenerateGUID(false):gsub("%-", "_")
+
+local HB 
+
+HB = game:GetService("RunService").Heartbeat:Connect(function(delta)
+	local attr = ply:GetAttributes()
+	local bleft = {}
+	
+	for k, v in next, birds do 
+		local tool = v.tool 
+		local char = v.char 
+		local backpack = v.backpack
+		
+		if not (not tool:IsDescendantOf(char) and not tool:IsDescendantOf(backpack) or not char:IsDescendantOf(workspace)) then
+			table.insert(bleft, v)
+		end
+	end
+	
+	birds = bleft
+
+	if not birds[1] then
+		ply:SetAttribute(currentID, nil)
+		pcall(game.Destroy, ui)
+		HB:Disconnect()
+		return
+	end
+
+	ply:SetAttribute(currentID, 4)
+
+	pcall(function()
+		i = i + delta * 60
+		
+		local superseeded = false
+
+		for k, v in next, attr do 
+			pcall(function()
+				if k:sub(1, 8) == "Trumpet_" and k ~= currentID then
+					local UI = playerGui:FindFirstChild(k)
+					
+					if v >= 4 and UI.Enabled then
+						superseeded = true
+						
+						pcall(function()
+							ui.Enabled = false 
+							ui.Music.Volume = 0
+						end)
+					end
+				end
+			end)
+		end
+
+		if not ui or ui.Parent ~= playerGui then
+			ui = UI:Clone()
+			sides = {}
+			for k, v in next, ui:GetDescendants() do 
+				if not v:IsA("Sound") then
+					table.insert(sides, v)
+				end
+			end
+			ui.ResetOnSpawn = false
+			ui.Music:Play()
+			ui.Name = currentID
+			ui.Parent = playerGui
+		end
+
+		if not superseeded then
+			pcall(function()
+				ui.Enabled = true
+			end)
+		end
+
+		if ui.Enabled then
+			pcall(function()
+				ui.Music.Volume = .7
+			end)
+		end
+
+		transparency = lerp(transparency, .2 - .15 * math.sin(i / 20), alphaFromStep(.075, delta))
+
+		local trumpet = #birds == 1 and (originalBirds == 1 and 1 or 2) or 1
+
+		if sides then
+			for k, v in next, sides do 
+				pcall(function()
+					if v:IsA("ImageLabel") then
+						v.ImageTransparency = transparency 
+						v.ImageColor3 = colors[trumpet]
+						if v.Name == "Warning" then v.Image = images[trumpet] end
+					elseif v:IsA("TextLabel") then
+						v.TextTransparency = transparency
+						v.TextStrokeTransparency = transparency
+						v.TextColor3 = colors[trumpet]
+						v.TextStrokeColor3 = colors[trumpet]
+						v.Text = ({"THIRD\nTRUMPET", "SECOND\nTRUMPET"})[trumpet]
+					end
+				end)
+			end
+		end
+	end)
+end)
+				]==], pGui)
+				local UIClone = UI:Clone()
+				UIClone.Enabled = false
+				UIClone.Name = "T"
+				UIClone.Parent = ls
+				
+				for _, bird in next, birdHandles do
+					local v1, v2 = Instance.new("ObjectValue"), Instance.new("ObjectValue", ls)
+					v1.Name = "Handle"
+					v1.Value = bird[1]
+					v2.Name = "Player"
+					v2.Value = bird[2]
+					v1.Parent = v2
+				end
+			end
+			
+			for k, v in next, players:GetPlayers() do 
+				task.spawn(handlePlayer, v)
+			end
+
+			if playerAdded then
+				playerAdded = players.PlayerAdded:Connect(handlePlayer)
+			end
+		end)
+	end
+
+	local function quad(x)
+		if x < 0.5 then
+			return 2 * x ^ 2
+		end
+		return 1 - 2 * (x - 1) ^ 2
+	end
+
+	local function sineAlpha(x)
+		return tweenService:GetValue(x, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	end
+
+	local function sineAlphaIn(x)
+		return tweenService:GetValue(x, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+	end
+
+	local function alphaFromStep(alpha, step) -- Jack_Hase2 made
+		return (1 - (((1 - alpha) ^ 60) ^ step))
+	end
+
+
+	local function areaAttack(cf, size, damage, hitRef, onHit, radius, ragdoll, removeDamage, ignoreCollide)
+		local box 
+
+		if debugMode then
+			box = Instance.new("Part")
+			box.Size = radius and Vector3.new(size, size, size) or size
+			box.Shape = radius and Enum.PartType.Ball or Enum.PartType.Block
+			box.Material = "Neon"
+			box.Anchored = true
+			box.CFrame = cf 
+			box.CanQuery = false
+			box.CanCollide = false 
+			box.Transparency = .9
+			box.Color = Color3.new(1, 0, 0)
+			box.Parent = workspace
+
+			task.delay(2, game.Destroy, box)
+		end
+
+		local rg = OverlapParams.new()
+		rg.MaxParts = 10000
+		rg.RespectCanCollide = not ignoreCollide
+		rg.FilterDescendantsInstances = ignore
+		rg.FilterType = Enum.RaycastFilterType.Exclude
+
+		local parts 
+
+		if radius then
+			parts = workspace:GetPartBoundsInRadius(cf.Position, size / 2, rg)
+		else
+			parts = workspace:GetPartBoundsInBox(cf, size, rg)
+		end
+
+		local ignore = hitRef or {}
+
+		for k, v in next, parts do 
+			pcall(function()
+				local hum = v.Parent:FindFirstChildOfClass("Humanoid")
+
+				if hum and not ignore[hum] and (hum.Health > 0 or hum.Health ~= hum.Health) then
+					if debugMode then
+						box.Color = Color3.new(0, 1, 0)
+					end
+
+					ignore[hum] = true
+					if hum.Health == math.huge or hum.Health ~= hum.Health then hum.Health = 0 end
+					if not removeDamage then hum:TakeDamage(damage) end
+					task.spawn(onHit, hum, v.Parent, ragdoll, damage)
+				end
+			end)
+		end
+	end
+
+	local function onEHit(hum, character, ragdoll)
+		local pivot = character:FindFirstChild("HumanoidRootPart") or character:FindFirstChild("Torso")
+
+		if ragdoll then
+			if ragdoll.stun and hum.Health > 0 then
+				hum.PlatformStand = true
+
+				local conn = hum:GetPropertyChangedSignal("PlatformStand"):Once(function() end)
+
+				task.delay(ragdoll.time or 1.5, function()
+					if not conn.Connected then return end
+					hum.PlatformStand = false
+				end)
+			end
+
+			if pivot then
+				pcall(function()
+					local fromPos = ragdoll.from and ragdoll.from.Position or rootPart.Position
+					local direction = CFrame.lookAt(fromPos, pivot.Position) 
+
+					if direction ~= direction then
+						direction = CFrame.lookAt(fromPos, (pivot.CFrame * CFrame.new(0, 0, .01)).Position)
+					end
+
+					direction = direction * CFrame.new(0, 0, -ragdoll.push) + Vector3.new(0, ragdoll.Y, 0)
+
+					local rotation = Instance.new("BodyAngularVelocity")
+					rotation.AngularVelocity = ragdoll.angular and Vector3.new(rng:NextNumber(-10, 10), rng:NextNumber(-10, 10), rng:NextNumber(-10, 10)) or Vector3.new()
+					rotation.P = 1000
+					rotation.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+					local force = Instance.new("BodyVelocity")
+					force.Velocity = direction.Position - fromPos
+					force.P = 10000
+					force.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+					force.Parent = pivot 
+					rotation.Parent = pivot 
+
+					task.delay(.1, pcall, game.Destroy, force)
+					task.delay(.1, pcall, game.Destroy, rotation)
+				end)
+			end
+		end
+
+		if hum.Health > 0 then 
+			return 
+		end 
+
+		humanoid.Health = humanoid.Health + 37.5
+	end
+
+	local function onM1Hit(hum, character, ragdoll)
+		local pivot = character:FindFirstChild("HumanoidRootPart") or character:FindFirstChild("Torso")
+
+		if ragdoll then
+			if ragdoll.stun and hum.Health > 0 then
+				hum.PlatformStand = true
+
+				local conn = hum:GetPropertyChangedSignal("PlatformStand"):Once(function() end)
+
+				task.delay(ragdoll.time or 1.5, function()
+					if not conn.Connected then return end
+					hum.PlatformStand = false
+				end)
+			end
+
+			if pivot then
+				pcall(function()
+					local direction = CFrame.lookAt(rootPart.Position, pivot.Position) 
+
+					if direction ~= direction then
+						direction = CFrame.lookAt(rootPart.Position, (pivot.CFrame * CFrame.new(0, 0, .01)).Position)
+					end
+
+					direction = direction * CFrame.new(0, 0, -ragdoll.push) + Vector3.new(0, ragdoll.Y, 0)
+
+					local rotation = Instance.new("BodyAngularVelocity")
+					rotation.AngularVelocity = ragdoll.angular and Vector3.new(rng:NextNumber(-10, 10), rng:NextNumber(-10, 10), rng:NextNumber(-10, 10)) or Vector3.new()
+					rotation.P = 1000
+					rotation.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+					local force = Instance.new("BodyVelocity")
+					force.Velocity = direction.Position - rootPart.Position
+					force.P = 10000
+					force.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+					force.Parent = pivot 
+					rotation.Parent = pivot 
+
+					task.delay(.1, pcall, game.Destroy, force)
+					task.delay(.1, pcall, game.Destroy, rotation)
+				end)
+			end
+		end
+
+		if hum.Health > 0 then 
+
+			if not pivot then return end 
+
+			local sound = Instance.new("Sound")
+			sound.SoundId = "rbxassetid://14666186516"
+			sound.Playing = true
+			sound.Volume = .5
+			sound.Parent = pivot
+			sound:Play()
+
+			task.delay(1, game.Destroy, sound)
+
+			return 
+		end 
+
+		humanoid.Health = humanoid.Health + 37.5
+
+		if not pivot then return end 
+
+		local sound = Instance.new("Sound")
+		sound.SoundId = "rbxassetid://14666186516"
+		sound.Playing = true
+		sound.Volume = .5
+		sound.Parent = pivot
+		sound:Play()
+
+		task.delay(1, game.Destroy, sound)
+	end
+
+	function attacks.e()
+		if doingR then return end
+		if swinging then return end
+		if peaceForAll then return end
+
+		if cooldowns.e > os.clock() then return end
+
+		for k, v in next, lerpClock do 
+			v.T:Cancel()
+		end
+
+		lerpClock = {}
+
+		humanoid.JumpPower = 0
+		humanoid.WalkSpeed = 0
+		peaceForAll = true
+		groundSmashed = false 
+		didSwing = false 
+		Frame = 0
+		lerpClock = {}
+		hits = {}
+		hits2 = {}
+		setFOV = true
+		remote:FireClient(plr, "FOV", 45, 0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	end
+
+	function attacks.M1()
+		if doingR then return end
+		if peaceForAll then return end
+		if swinging then 
+			local RT = true 
+
+			if M1combo == 1 and Frame >= 0.42 then
+				RT = false
+			end
+
+			if RT then return end
+		end 
+		for k, v in next, lerpClock do 
+			v.T:Cancel()
+		end
+
+		lerpClock = {}
+		swing:Stop()
+		trail.Enabled = false
+		didSwing = false
+		Frame = 0
+		swinging = true
+		lerpClock = {}
+		hits = {}
+		if M1combo < 2 then
+			M1combo = M1combo + 1 
+		end
+	end
+
+	function attacks.r()
+		if swinging then return end
+		if doingR then return end
+		if peaceForAll then return end
+		if not customAttacks[customs[selectedCustom]] then return end
+
+		doingR = true 
+
+		for k, v in next, lerpClock do 
+			v.T:Cancel()
+		end
+
+		rUnequip = nil
+		rCallback = nil
+		lerpClock = {}
+		groundSmashed = false 
+		didSwing = false 
+		Frame = 0
+		lerpClock = {}
+		hits = {}
+		hits2 = {}
+
+		customAttacks[customs[selectedCustom]]()
+	end
+
+	function attacks.f()
+		if #birds == 3 then return end
+		if swinging then return end
+		if doingR then return end
+		if peaceForAll then return end
+		if not customAttacks[customs[remainingCustom]] then return end
+
+		doingR = true 
+
+		for k, v in next, lerpClock do 
+			v.T:Cancel()
+		end
+
+		rUnequip = nil
+		rCallback = nil
+		lerpClock = {}
+		groundSmashed = false 
+		didSwing = false 
+		Frame = 0
+		lerpClock = {}
+		hits = {}
+		hits2 = {}
+
+		customAttacks[customs[remainingCustom]]()
+	end
+
+	function attacks.c()
+		if birdIndex ~= 0 then return end
+		if swinging then return end
+		if doingR then return end
+		if peaceForAll then return end
+		if not customAttacks[customs[3]] then return end
+
+		doingR = true 
+
+		for k, v in next, lerpClock do 
+			v.T:Cancel()
+		end
+
+		rUnequip = nil
+		rCallback = nil
+		lerpClock = {}
+		groundSmashed = false 
+		didSwing = false 
+		Frame = 0
+		lerpClock = {}
+		hits = {}
+		hits2 = {}
+
+		customAttacks[customs[3]]()
+	end
+
+	local function Lerp(a, b, t)
+		if lerpClock[a] and os.clock() < lerpClock[a].C then return end
+		local tween = tweenService:Create(a, TweenInfo.new(t, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+			[a:IsA("Tool") and "Grip" or "C0"] = b
+		})
+		tween:Play()
+		lerpClock[a] = { C = os.clock() + t, T = tween }
+	end
+
+	local function swap(limbs, disable)
+		for k, v in next, limbs do 
+			if disable then
+				if joints[k].Enabled and k ~= "rightA" then
+					disabling[k] = disabling[k] or {
+						C0 = joints[k].C0,
+						joint = joints[k],
+						joint2 = joints2[k],
+						alpha = 0
+					}
+				end
+				if k == "rightA" then
+					joints[k].Enabled = false 
+					joints2[k].Enabled = true
+				end
+			else
+				if v == false or v == "quickDisable" or type(v) == "number" then
+					if joints[k].Enabled then
+						disabling[k] = disabling[k] or {
+							C0 = joints[k].C0,
+							joint = joints[k],
+							joint2 = joints2[k],
+							alpha = 0,
+							inc = type(v) == "number" and v or v == "quickDisable" and 0.2
+						}
+					end
+				else
+					disabling[k] = nil
+					joints[k].Enabled = true
+					joints2[k].Enabled = false
+				end
+			end
+		end
+	end
+
+	local function tRandom() 
+		return math.random() * (math.random() > .5 and -1 or 1)
+	end
+
+	function customAttacks.brilliantEyes()
+		if cooldowns.brilliantEyes > os.clock() then 
+			doingR = false
+			return 
+		end
+
+		local clock = os.clock()
+		local fired = 0
+
+		local function fireEye()
+			if #eyePool == 0 then
+				eyePool = {}
+				for k, v in next, eyes do 
+					table.insert(eyePool, v)
+				end
+			end
+			local eye = table.remove(eyePool, math.random(#eyePool))
+			local sound = Instance.new("Sound")
+			sound.SoundId = "rbxassetid://14746819626"
+			sound.Volume = .5
+			sound.PlayOnRemove = true
+			sound.Parent = eye
+			eye.Transparency = 1
+			sound:Destroy()
+
+			local cf = eye.CFrame
+			local torwards = (hasMouse and hit.Position or (rootPart.CFrame * CFrame.new(0, 0, -1000)).Position)
+			local direction = CFrame.lookAt(eye.Position, torwards)
+
+			if direction ~= direction then 
+				direction = CFrame.lookAt(eye.Position, torwards + Vector3.new(0, 0, -0.01))
+			end
+
+			local BodyVelocity = Instance.new("BodyVelocity")
+			local BodyGyro = Instance.new("BodyGyro")
+			local newEye = attackModels.Eye:Clone()
+			local light = newEye.Light
+			local sound = Instance.new("Sound", newEye)
+			sound.SoundId = "rbxassetid://14754347540"
+			sound.RollOffMode = Enum.RollOffMode.InverseTapered
+			sound.RollOffMinDistance = 10
+			sound.RollOffMaxDistance = 40
+			sound.Volume = .5
+			sound.Looped = true 
+			sound:Play()
+			newEye.CanCollide = false
+			newEye.Anchored = false
+			newEye.CanQuery = false 
+			newEye.CanTouch = false 
+			newEye.CFrame = direction
+
+			BodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+			BodyVelocity.Velocity = (direction * CFrame.new(0, 0, -60)).Position - direction.Position
+			BodyVelocity.P = 1250
+			BodyVelocity.Parent = newEye
+			BodyGyro.Parent = newEye
+			BodyGyro.CFrame = direction
+			BodyGyro.D = 0
+			BodyGyro.MaxTorque = Vector3.new(100, 100, 100)
+
+			newEye.Parent = workspace.Terrain
+			newEye:SetNetworkOwner(nil)
+
+			direction = direction - direction.Position
+
+			local clock = os.clock()
+			local params = OverlapParams.new()
+			params.MaxParts = 5000
+			params.FilterDescendantsInstances = ignore
+			params.RespectCanCollide = true 
+			params.FilterType = Enum.RaycastFilterType.Exclude
+
+			local targetPivot = nil
+			local targetHum = nil
+			local dot = Vector3.zero.Dot
+			local target 
+			local lastPos = newEye.CFrame
+
+			while newEye.Parent == workspace.Terrain do 
+				local delta = task.wait()
+				local passed = os.clock() - clock
+
+				if passed >= 10 then 
+					local exists = false
+
+					for k, v in next, eyePool do 
+						if v == eye then exists = true end	
+					end
+
+					if not exists then 
+						table.insert(eyePool, eye)
+					end
+
+					eye.Transparency = 0
+					newEye.Anchored = true
+					newEye.Transparency = 1 
+					light.Enabled = false
+					task.delay(.6, pcall, game.Destroy, newEye)
+					return
+				end
+
+				if targetPivot then
+					if not targetPivot:IsDescendantOf(workspace) or (newEye.Position - targetPivot.Position).Magnitude > 800 or targetHum.Health <= 0 then
+						targetPivot = nil 
+						targetHum = nil 
+					end
+				end
+
+				local npos = newEye.CFrame
+
+				local mag = (lastPos.Position - newEye.Position).Magnitude
+				local didHit = false
+
+				areaAttack(CFrame.lookAt(lastPos.Position, newEye.Position) * CFrame.new(0, 0, -mag / 2), Vector3.new(0.5, 0.5, mag), 7.5, {}, function(hum, char, ragdoll, dmg)
+					pcall(onEHit, hum, char, ragdoll, dmg)
+
+					didHit = true
+
+					local pivot = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso")
+
+					if pivot then
+						local sound = Instance.new("Sound")
+						sound.SoundId = "rbxassetid://14746825637"
+						sound.Volume = 0.5
+						sound.PlayOnRemove = true 
+						sound.Parent = pivot
+						sound:Destroy()
+
+						local cf = pivot.CFrame
+						local pivot = Instance.new("Attachment")
+						pivot.WorldCFrame = cf
+						pivot.Parent = workspace.Terrain
+						local hitParticle = attackModels.Boom:Clone()
+						hitParticle.Parent = pivot 
+						hitParticle:Emit(15)
+						local hitParticle2 = attackModels.Lines:Clone()
+						hitParticle2.Parent = pivot 
+						hitParticle2:Emit(15)
+
+						task.delay(1, pcall, game.Destroy, hitParticle)
+						task.delay(1, pcall, game.Destroy, hitParticle2)
+						task.delay(1, pcall, game.Destroy, pivot)
+					end
+				end, nil, {
+					Y = 15,
+					push = 5,
+					from = newEye.CFrame
+				}, nil, true)
+
+				if didHit then
+					local exists = false
+
+					for k, v in next, eyePool do 
+						if v == eye then exists = true end	
+					end
+
+					if not exists then 
+						table.insert(eyePool, eye)
+					end
+
+					eye.Transparency = 0
+					sound:Destroy()
+					task.delay(.15, function()
+						light.Enabled = false
+						newEye.Transparency = 1
+						newEye.Anchored = true
+						newEye.CFrame = npos
+					end)
+					task.delay(.6, pcall, game.Destroy, newEye)
+					return
+				end
+
+				lastPos = newEye.CFrame
+
+				do 
+					local pos = newEye.Position
+					local parts = workspace:GetPartBoundsInBox(CFrame.new(pos), Vector3.new(90, 90, 90), params)
+					local magnitude = targetPivot and (pos - targetPivot.Position).Magnitude or math.huge
+					local pcall = pcall
+
+					for k, v in next, parts do 
+						pcall(function()
+							local model = v.Parent
+							local root = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso")
+							local hum = model:FindFirstChildOfClass("Humanoid")
+							local mg = root and (pos - root.Position).Magnitude
+
+							if hum and hum.Health > 0 and root and mg < magnitude then
+								targetPivot = root
+								targetHum = hum
+								magnitude = mg
+							end
+						end)
+					end
+				end 
+
+				if targetPivot then
+					local look = CFrame.lookAt(newEye.Position, targetPivot.Position)
+
+					if look ~= look then 
+						look = CFrame.lookAt(newEye.Position, targetPivot.Position + Vector3.new(0, 0.01, 0))
+					end
+
+					direction = direction:Lerp(look, alphaFromStep(.05 + 0.04 * passed / 10, delta))
+				end
+
+				BodyVelocity.Velocity = (direction * CFrame.new(0, 0, -60)).Position - direction.Position
+				BodyGyro.CFrame = direction
+			end
+		end
+		
+		rUnequip = function()
+			cooldowns.brilliantEyes = os.clock() + 5
+		end
+
+		rCallback = function(delta)
+			i = i + delta * 60 
+			if i > 9e9 then i = 0 end
+
+			swap({
+				rightA = true
+			})
+
+			joints.rightA.C0 = joints.rightA.C0:Lerp(originalC0.rightA * CFrame.new(-0.025, -0.755 + rad(2 * sin(i/50)), -0.093) * CFrame.Angles(math.rad(-11.02 + 4 * sin(i/50)), math.rad(-27.59 - 1.15 * sin(i/50)), math.rad(103.51 + 1.5 * sin(i/50))), alphaFromStep(.3, delta))
+			tool.Grip = tool.Grip:Lerp((originalGrip * CFrame.new(-0.04, 0.433 + .007 * sin(i/50), 0.03 - 0.03 * sin(i/50)) * CFrame.Angles(rad(-.48 - 2* sin(i/50)), rad(-3.373 - 1.166 * sin(i/50)), rad(42.69 + 0.34599 * sin(i / 50)))):Inverse(), alphaFromStep(.3, delta))
+
+			local passed = os.clock() - clock
+
+			if passed > .09 then
+				if fired == 10 then 
+					doingR = false
+					rUnequip = nil
+					cooldowns.brilliantEyes = os.clock() + 5
+					return 
+				end
+
+				for i = 1, passed / .09 do
+					if fired == 10 then 
+						doingR = false
+						cooldowns.brilliantEyes = os.clock() + 5
+						return 
+					end
+					fired = fired + 1
+					task.spawn(fireEye)
+				end
+
+				clock = os.clock()
+			end
+		end
+	end
+
+	function customAttacks.punishment()
+		if cooldowns.punishment > os.clock() then 
+			doingR = false
+			return
+		end
+		local didSwing = false
+		local immunityFF 
+
+		setFOV = true
+		remote:FireClient(plr, "FOV", 45, .7, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+
+		local dashVel
+
+		local function dash(f)
+			dashVel = Instance.new("BodyVelocity")
+			dashVel.Velocity = (rootPart.CFrame * CFrame.new(0, 0, -100)).Position - rootPart.Position
+			dashVel.MaxForce = Vector3.new(50000, 10000, 50000)
+			dashVel.Parent = rootPart 
+
+			immunityFF = Instance.new("ForceField")
+			immunityFF.Visible = false
+			immunityFF.Parent = char
+
+			removeModels[dashVel] = dashVel
+			removeModels[immunityFF] = immunityFF
+
+			if f then
+				task.delay(0.5, game.Destroy, dashVel)
+				task.delay(0.5, game.Destroy, immunityFF)
+			end
+		end
+		
+		rUnequip = function()
+			cooldowns.punishment = os.clock() + 4
+		end
+
+		rCallback = function(delta)
+			Frame = (Frame + delta / 1.1)
+			swap({
+				rightA = true,
+				neck = true,
+				root = true,
+				leftA = true
+			})
+
+			if Frame >= 0.5454 and Frame <= 0.772 then
+				if not didSwing then 
+					setFOV = false
+					dash()
+					remote:FireClient(plr, "FOV", 70, .3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+					swing:Resume()
+					areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -15), Vector3.new(10, 9, 30), 85, hits, onM1Hit, nil, {
+						stun = true,
+						push = 50,
+						Y = 5,
+						angular = true
+					})
+				end
+
+				didSwing = true
+				trail.Enabled = true
+			end
+
+			if not didSwing and Frame >= 0.772 then
+				setFOV = false
+				dash(true)
+				remote:FireClient(plr, "FOV", 70, .3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+				swing:Resume()
+
+				didSwing = true
+				trail.Enabled = true
+				areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -5.25), Vector3.new(10, 9, 30), 85, hits, onM1Hit, nil, {
+					stun = true,
+					time = 2,
+					push = 50,
+					Y = 5,
+					angular = true
+				})
+			end
+
+			if Frame >= 0.82 and dashVel then
+				pcall(game.Destroy, dashVel)
+				pcall(game.Destroy, immunityFF)
+			end
+
+			if Frame >= 0.8 then
+				trail.Enabled = false
+			end
+
+			if Frame >= 1 then
+				pcall(function()
+					removeModels[dashVel] = nil
+					removeModels[immunityFF] = nil
+				end)
+				setFOV = false
+				pcall(game.Destroy, dashVel)
+				pcall(game.Destroy, immunityFF)
+				swap({
+					neck = 0.1,
+					root = 0.1,
+					leftA = 0.1
+				})
+				if not didSwing then
+					remote:FireClient(plr, "FOV", 70, .3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+				end
+				rUnequip = nil
+				doingR = false
+				trail.Enabled = false
+				cooldowns.punishment = os.clock() + 4
+				return
+			end
+
+			--[[elseif Frame < 0.6666666666666666 then -- Time Frame: 0.7333333492279053
+				local Elapsed = 1.100000023841858 * (0.6666666666666666 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703608, -0.46888423, 0.0548449308, 0.88155514, 0.148752958, -0.978911042, 0.140020952, 0.870643437, 0.196787536, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.85405326e-06, 1.00000167, 5.98793849e-06, -0.771586418, 0.632258952, 0.0700198859, 0.0597102568, -0.0376013964, 0.997507334, 0.633315921, 0.773843944, -0.00873951614), Elapsed)
+				Lerp(joints.root, CFrame.new(1.35600567e-06, 4.67523932e-07, -0.285714447, -0.557917297, -0.802702188, -0.210707292, -0.108822927, -0.180942103, 0.977454603, -0.82273072, 0.568268597, 0.0135983415), Elapsed)
+				Lerp(tool, CFrame.new(-4.31303484e-23, 0.510781467, -0.0760728568, 1.91068547e-15, 0, -1, 0.147309437, 0.989090443, 2.81462087e-16, 0.989090443, -0.147309437, 1.88984083e-15), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.446795344, 0.145592034, -0.973369956, 0.4101336, -0.850590169, -0.329069287, -0.0357202478, -0.375515848, 0.926127434, -0.911325753, -0.36808148, -0.184395015), Elapsed)
+			elseif Frame < 0.7121212219732193 then -- Time Frame: 0.7833333611488341
+				local Elapsed = 1.100000023841858 * (0.7121212219732193 - Frame)
+				Lerp(joints.leftA, CFrame.new(-0.400874197, -0.114095211, -1.26165235, -0.511739552, -0.754193306, -0.411479354, -0.834357023, 0.322062373, 0.44735235, -0.204868183, 0.572248459, -0.794078588), Elapsed)
+				Lerp(joints.neck, CFrame.new(3.23603535e-06, 1.00000107, 3.99195869e-06, -0.994019032, 0.0970921293, 0.0499921665, 0.0489176586, -0.0134174265, 0.998712659, 0.0976379141, 0.995184898, 0.00858765841), Elapsed)
+				Lerp(joints.root, CFrame.new(2.4636588e-06, 8.5805857e-07, -0.52380985, -0.940753341, -0.267341316, -0.208594769, -0.221090794, 0.0171717182, 0.975102067, -0.257103145, 0.963448882, -0.0752610564), Elapsed)
+				Lerp(tool, CFrame.new(-4.31303484e-23, 0.494002849, -0.150485888, 1.91068547e-15, 0, -1, 0.291404784, 0.956599832, 5.5678292e-16, 0.956599832, -0.291404784, 1.82776136e-15), Elapsed)
+				Lerp(joints.rightA, CFrame.new(0.820960522, -0.228262544, -0.797673583, 0.642687976, 0.135798976, 0.753996611, 0.706161857, -0.486697406, -0.514257908, 0.297132522, 0.862950921, -0.408690572), Elapsed)
+			]]
+
+
+
+			if Frame < 0.015151515613327988 then -- Time Frame: 0.01666666753590107
+				local Elapsed = 1.100000023841858 * (0.015151515613327988 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704353, -0.270272404, -0.387057096, 0.88155514, 0.932697415, -0.332369924, 0.140020952, 0.238806307, 0.860067964, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(tool, CFrame.new(-0.253597885, -0.369975507, -0.0168035496, 0.0403703302, 0.681903303, -0.730327249, -0.0729321241, 0.730984688, 0.678485513, 0.996519387, 0.0258735977, 0.0792428702), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), Elapsed)
+			elseif Frame < 0.030303031226655976 then -- Time Frame: 0.03333333507180214
+				local Elapsed = 1.100000023841858 * (0.030303031226655976 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704334, -0.282060146, -0.378553241, 0.8815552, 0.922023177, -0.36092639, 0.140020937, 0.26517117, 0.852308631, 0.450837672), Elapsed)
+				Lerp(joints.neck, CFrame.new(9.22591425e-09, 1, 1.13932401e-08, -0.999999166, 0.00130498456, 0.000133789508, 0.000133750684, -2.98479572e-05, 1, 0.00130498852, 0.999999166, 2.96733888e-05), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.999997377, -0.00225527002, -0.000315868208, -0.000314821285, -0.000464553828, 0.999999821, -0.00225541624, 0.999997318, 0.000463842589), Elapsed)
+				Lerp(tool, CFrame.new(-0.228744745, -0.353621364, -0.0158334188, 0.0400300212, 0.666051745, -0.744830608, -0.0705220699, 0.745452464, 0.662817717, 0.996706665, 0.0259943921, 0.0768118203), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.971212089, 0.502952576, -0.017466953, -0.0205971822, -0.0549894273, -0.998274446, -0.0506476052, 0.997261643, -0.0538886338, 0.998504162, 0.0494502597, -0.0233258642), Elapsed)
+			elseif Frame < 0.04545454514667023 then -- Time Frame: 0.05000000074505806
+				local Elapsed = 1.100000023841858 * (0.04545454514667023 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704316, -0.293580472, -0.369690359, 0.8815552, 0.910474777, -0.389140427, 0.140020952, 0.291284382, 0.843741179, 0.450837672), Elapsed)
+				Lerp(joints.neck, CFrame.new(3.68454494e-08, 1, 4.5492925e-08, -0.999986291, 0.00520996097, 0.00053436961, 0.00053375063, -0.000120206954, 0.999999881, 0.0052100243, 0.99998641, 0.000117424483), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.999958694, -0.00900292024, -0.00126730558, -0.0012506186, -0.00185890321, 0.999997497, -0.00900525413, 0.99995774, 0.00184756715), Elapsed)
+				Lerp(tool, CFrame.new(-0.204719663, -0.33638069, -0.0148454793, 0.0396377742, 0.649893999, -0.758990586, -0.0681195632, 0.75957793, 0.64683938, 0.996889472, 0.0260628369, 0.0743784755), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.942424178, 0.505905211, -0.034933906, -0.0383429304, -0.110751942, -0.993108153, -0.102190733, 0.989063025, -0.106355339, 0.994025588, 0.0974084735, -0.0492413938), Elapsed)
+			elseif Frame < 0.06060606245331195 then -- Time Frame: 0.06666667014360428
+				local Elapsed = 1.100000023841858 * (0.06060606245331195 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704297, -0.304822445, -0.36047703, 0.881555259, 0.898063242, -0.416985452, 0.140020907, 0.317121387, 0.834373891, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(8.26548785e-08, 1, 1.02052581e-07, -0.999931037, 0.0116849393, 0.00119936001, 0.00119624613, -0.000273481215, 0.999999225, 0.0116852578, 0.999931693, 0.00025948431), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.999792099, -0.0201879181, -0.00286548957, -0.00278154854, -0.00418482861, 0.999987364, -0.0201996565, 0.99978745, 0.00412780466), Elapsed)
+				Lerp(tool, CFrame.new(-0.181548938, -0.318281442, -0.0138441054, 0.0391938575, 0.633437455, -0.772800624, -0.0657257289, 0.773354292, 0.630557835, 0.99706763, 0.026078891, 0.0719438717), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.913636267, 0.508857846, -0.0524008572, -0.0531314909, -0.166955188, -0.984531879, -0.154322177, 0.97545284, -0.157087401, 0.986590922, 0.143588811, -0.0775921494), Elapsed)
+			elseif Frame < 0.07575757637332621 then -- Time Frame: 0.0833333358168602
+				local Elapsed = 1.100000023841858 * (0.07575757637332621 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.024570426, -0.315775484, -0.350922018, 0.8815552, 0.884800375, -0.444435358, 0.140020877, 0.342657924, 0.824215591, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(1.4633406e-07, 1, 1.80574716e-07, -0.999783874, 0.0206797719, 0.00212474703, 0.00211499282, -0.000493542873, 0.999997616, 0.0206807703, 0.999786019, 0.00044969868), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.999348819, -0.0357168168, -0.00512799947, -0.004865075, -0.00744437939, 0.999960482, -0.0357535779, 0.999334216, 0.00726576662), Elapsed)
+				Lerp(tool, CFrame.new(-0.159258157, -0.299352497, -0.0128336865, 0.0386984684, 0.616689861, -0.786254466, -0.0633416846, 0.786775351, 0.61398083, 0.997241318, 0.0260425657, 0.0695091709), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.884848356, 0.511810422, -0.0698678121, -0.0648747161, -0.223264232, -0.972596705, -0.206731245, 0.956512272, -0.205782458, 0.976244569, 0.187716052, -0.108209155), Elapsed)
+			elseif Frame < 0.09090909029334046 then -- Time Frame: 0.10000000149011612
+				local Elapsed = 1.100000023841858 * (0.09090909029334046 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704241, -0.326429188, -0.341034293, 0.8815552, 0.87069869, -0.47146374, 0.140020907, 0.367869437, 0.813275933, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.27242708e-07, 1, 2.80473614e-07, -0.9994784, 0.0321239345, 0.00330481841, 0.00328127644, -0.00078553363, 0.999994278, 0.0321263485, 0.999483526, 0.00067971641), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.998428464, -0.0554552861, -0.00807727128, -0.00744277844, -0.0116385389, 0.999904573, -0.0555440001, 0.998393357, 0.0112075079), Elapsed)
+				Lerp(tool, CFrame.new(-0.137871876, -0.27962327, -0.0118185971, 0.0381518416, 0.599658847, -0.799345791, -0.0609685034, 0.799834788, 0.597115755, 0.997410297, 0.0259538535, 0.0670754686), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.856060505, 0.514763057, -0.087334767, -0.0735026374, -0.279343486, -0.957373798, -0.259105653, 0.932354271, -0.252150357, 0.9630481, 0.22952725, -0.14090997), Elapsed)
+			elseif Frame < 0.10606060421335471 then -- Time Frame: 0.11666666716337204
+				local Elapsed = 1.100000023841858 * (0.10606060421335471 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704222, -0.336773455, -0.330823362, 0.8815552, 0.85577184, -0.498045504, 0.140020922, 0.392732441, 0.801565468, 0.450837672), Elapsed)
+				Lerp(joints.neck, CFrame.new(3.2549724e-07, 1.00000012, 4.01108991e-07, -0.998933613, 0.045926325, 0.00473208353, 0.00468395092, -0.00115559669, 0.999988377, 0.0459312573, 0.998944163, 0.000939247722), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.996787608, -0.0792254508, -0.0117385751, -0.0104415724, -0.0167655125, 0.999804974, -0.0794067979, 0.996715724, 0.015884418), Elapsed)
+				Lerp(tool, CFrame.new(-0.11741399, -0.259123921, -0.0108032236, 0.0375542231, 0.582352579, -0.812068522, -0.058607325, 0.812526464, 0.579970658, 0.997574508, 0.0258128159, 0.0646439195), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.827272534, 0.517715633, -0.104801714, -0.0789638013, -0.334858745, -0.938953876, -0.311133146, 0.903122723, -0.295914739, 0.947080195, 0.268773139, -0.175499663), Elapsed)
+			elseif Frame < 0.1212121249066239 then -- Time Frame: 0.13333334028720856
+				local Elapsed = 1.100000023841858 * (0.1212121249066239 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704204, -0.34679839, -0.320298731, 0.881555259, 0.840033472, -0.524154782, 0.140020922, 0.417222917, 0.789094985, 0.450837582), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.38652933e-07, 1.00000012, 5.41447662e-07, -0.998057187, 0.0619751662, 0.00639718724, 0.00630949577, -0.00161054824, 0.999978781, 0.0619841516, 0.998076379, 0.00121638738), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.994149268, -0.106802888, -0.0161375161, -0.013775276, -0.0228186995, 0.999644697, -0.107133172, 0.994018316, 0.0212139525), Elapsed)
+				Lerp(tool, CFrame.new(-0.0979073122, -0.237885281, -0.00979193486, 0.0369059034, 0.564778984, -0.824416637, -0.056259241, 0.82484448, 0.562553585, 0.997733891, 0.0256195087, 0.0622156635), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.798484683, 0.520668268, -0.122268669, -0.0812257007, -0.389479131, -0.917446673, -0.362503767, 0.868991852, -0.336814731, 0.928435981, 0.305219889, -0.211772114), Elapsed)
+			elseif Frame < 0.13636363882663816 then -- Time Frame: 0.15000000596046448
+				local Elapsed = 1.100000023841858 * (0.13636363882663816 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704185, -0.356494576, -0.309470415, 0.881555259, 0.823498726, -0.549767137, 0.140020892, 0.441317737, 0.775876284, 0.450837523), Elapsed)
+				Lerp(joints.neck, CFrame.new(5.67641109e-07, 1.00000024, 7.00470991e-07, -0.996749341, 0.0801380128, 0.00828882959, 0.0081421053, -0.00215749955, 0.999964535, 0.080153048, 0.996781468, 0.00149799406), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.990215123, -0.137914374, -0.0212972835, -0.0173466541, -0.0297844913, 0.999405801, -0.138466761, 0.989996195, 0.0271007027), Elapsed)
+				Lerp(tool, CFrame.new(-0.079373762, -0.215938836, -0.00878909137, 0.0362071656, 0.54694593, -0.836384594, -0.0539253093, 0.83678335, 0.544872284, 0.997888327, 0.0253740195, 0.0597917773), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.769696772, 0.523620844, -0.139735624, -0.0802748427, -0.442879081, -0.892980456, -0.412911296, 0.830165148, -0.374606609, 0.907226682, 0.338650227, -0.249511123), Elapsed)
+			elseif Frame < 0.15151515274665242 then -- Time Frame: 0.1666666716337204
+				local Elapsed = 1.100000023841858 * (0.15151515274665242 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704167, -0.365852952, -0.298348904, 0.8815552, 0.806183636, -0.574858785, 0.140020967, 0.464994669, 0.761922419, 0.450837672), Elapsed)
+				Lerp(joints.neck, CFrame.new(7.10133463e-07, 1.00000024, 8.77014827e-07, -0.994906723, 0.100262083, 0.0103937071, 0.0101638176, -0.00280344253, 0.999944389, 0.100285642, 0.994957089, 0.00177011872), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.984679043, -0.172236547, -0.0272357017, -0.0210498609, -0.0376401208, 0.999069631, -0.17310147, 0.984336257, 0.0334378816), Elapsed)
+				Lerp(tool, CFrame.new(-0.0618345253, -0.193316579, -0.00779904285, 0.035458345, 0.528862178, -0.847966731, -0.0516066477, 0.848337233, 0.526935279, 0.998037815, 0.0250764713, 0.0573734306), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.740908861, 0.52657342, -0.157202572, -0.0761168748, -0.494740397, -0.86570096, -0.462055355, 0.786873937, -0.409065157, 0.883578539, 0.368864983, -0.288491845), Elapsed)
+			elseif Frame < 0.16666666666666666 then -- Time Frame: 0.18333333730697632
+				local Elapsed = 1.100000023841858 * (0.16666666666666666 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704148, -0.37486434, -0.286944389, 0.8815552, 0.788103938, -0.599404991, 0.140020922, 0.488230407, 0.747246027, 0.450837553), Elapsed)
+				Lerp(joints.neck, CFrame.new(8.6799264e-07, 1.00000036, 1.06962398e-06, -0.992427349, 0.122175075, 0.0126964832, 0.0123546803, -0.00355482148, 0.999917388, 0.122210108, 0.992502213, 0.00201846845), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.97724086, -0.209396437, -0.0339623764, -0.0247733779, -0.0463517085, 0.998617947, -0.210681245, 0.976731658, 0.0401093289), Elapsed)
+				Lerp(tool, CFrame.new(-0.045309592, -0.170051202, -0.00682611857, 0.0346597917, 0.510535657, -0.859157741, -0.0493043102, 0.859501004, 0.508750618, 0.998182237, 0.0247269962, 0.0549617298), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.71212095, 0.529526055, -0.174669534, -0.0687765777, -0.544754028, -0.835770845, -0.509643018, 0.739376187, -0.439985007, 0.857632637, 0.395684093, -0.328481853), Elapsed)
+			elseif Frame < 0.18181818058668092 then -- Time Frame: 0.20000000298023224
+				local Elapsed = 1.100000023841858 * (0.18181818058668092 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704111, -0.383520484, -0.275267959, 0.881555259, 0.769277334, -0.623383284, 0.140020937, 0.511003554, 0.731861353, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(1.0356307e-06, 1.00000036, 1.27661042e-06, -0.98921442, 0.145686001, 0.015179785, 0.0146929622, -0.00441708881, 0.999882281, 0.14573589, 0.989321053, 0.00222888915), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.967621863, -0.248973399, -0.0414758734, -0.0284031946, -0.0558725335, 0.998033822, -0.250801235, 0.966897368, 0.0469918437), Elapsed)
+				Lerp(tool, CFrame.new(-0.0298182108, -0.146175891, -0.00587463006, 0.0338118598, 0.491975188, -0.86995244, -0.0470193774, 0.870269299, 0.490326941, 0.998321593, 0.0243257508, 0.0525577962), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.683333039, 0.53247869, -0.192136481, -0.0582977533, -0.592621922, -0.80336833, -0.555390775, 0.687955022, -0.467181951, 0.829543471, 0.418947697, -0.369242966), Elapsed)
+			elseif Frame < 0.1969696945066952 then -- Time Frame: 0.2166666686534882
+				local Elapsed = 1.100000023841858 * (0.1969696945066952 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704092, -0.39181298, -0.263330579, 0.881555259, 0.749721408, -0.646770358, 0.140020952, 0.533291996, 0.715782881, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(1.21444464e-06, 1.00000036, 1.49710104e-06, -0.985181391, 0.170587033, 0.0178242903, 0.0171554293, -0.00539429393, 0.999838293, 0.170655608, 0.98532784, 0.00238786405), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.955579042, -0.290504068, -0.0497614257, -0.0318264477, -0.0661419705, 0.997302532, -0.293011755, 0.954585075, 0.0539581627), Elapsed)
+				Lerp(tool, CFrame.new(-0.0153785646, -0.121724352, -0.00494886329, 0.0329149663, 0.473189414, -0.880345583, -0.0447529182, 0.880637169, 0.471672893, 0.998455644, 0.0238729343, 0.050162755), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.654545128, 0.535431266, -0.209603429, -0.044742763, -0.638058722, -0.768686652, -0.599025965, 0.632916868, -0.490493804, 0.79947859, 0.438517213, -0.410532206), Elapsed)
+			elseif Frame < 0.21212120842670942 then -- Time Frame: 0.23333333432674408
+				local Elapsed = 1.100000023841858 * (0.21212120842670942 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704073, -0.39973411, -0.251143515, 0.8815552, 0.729454935, -0.669544816, 0.140020952, 0.555075407, 0.699025929, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(1.40070915e-06, 1.0000006, 1.72934961e-06, -0.980256021, 0.196655586, 0.0206088182, 0.0197176468, -0.00648869015, 0.999784589, 0.19674693, 0.980451167, 0.0024829926), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.940919101, -0.333489239, -0.0587889813, -0.0349350832, -0.0770848691, 0.996412277, -0.336824536, 0.939597189, 0.0608801544), Elapsed)
+				Lerp(tool, CFrame.new(-0.00200778991, -0.0967308059, -0.00405307626, 0.0319695212, 0.454186767, -0.890332699, -0.0425059572, 0.890599966, 0.452796847, 0.998584628, 0.0233687498, 0.0477776974), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.625757217, 0.538383842, -0.227070376, -0.0281925052, -0.680793703, -0.731932521, -0.640288353, 0.574589849, -0.509781659, 0.767617106, 0.454275846, -0.452103436), Elapsed)
+			elseif Frame < 0.2272727223467237 then -- Time Frame: 0.25
+				local Elapsed = 1.100000023841858 * (0.2272727223467237 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704055, -0.407276303, -0.23871842, 0.8815552, 0.708496749, -0.691684186, 0.140020937, 0.576332271, 0.681606233, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(1.59814954e-06, 1.00000048, 1.97056215e-06, -0.974384367, 0.223656803, 0.0235105362, 0.0223543365, -0.00770039763, 0.999720454, 0.223775327, 0.974637568, 0.00250344793), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.923511028, -0.377403587, -0.0685120896, -0.0376296863, -0.0886118636, 0.995355189, -0.381721586, 0.9217996, 0.0676324591), Elapsed)
+				Lerp(tool, CFrame.new(0.0102778319, -0.0712299868, -0.00319149951, 0.0309759509, 0.43497631, -0.8999089, -0.0402795672, 0.900152862, 0.433707744, 0.998708189, 0.0228134338, 0.0454037488), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.596969366, 0.541336477, -0.244537339, -0.0087454468, -0.720572174, -0.693324745, -0.678932428, 0.513321161, -0.524930656, 0.734148681, 0.466129929, -0.493709028), Elapsed)
+			elseif Frame < 0.2424242498132478 then -- Time Frame: 0.2666666805744171
+				local Elapsed = 1.100000023841858 * (0.2424242498132478 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704036, -0.414432287, -0.226066932, 0.881555259, 0.686866939, -0.713167787, 0.140020922, 0.597042739, 0.663540304, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(1.79838389e-06, 1.0000006, 2.21945811e-06, -0.967534125, 0.251346737, 0.0265051629, 0.0250397716, -0.00902713276, 0.99964571, 0.251496941, 0.967855036, 0.00244039437), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.903295755, -0.421706945, -0.0788673833, -0.0398230553, -0.100620225, 0.994127631, -0.427166194, 0.901131988, 0.0740961581), Elapsed)
+				Lerp(tool, CFrame.new(0.0214631334, -0.0452570096, -0.00236832676, 0.0299347341, 0.415566981, -0.909069896, -0.0380747728, 0.909291446, 0.414414525, 0.998826444, 0.0222072434, 0.0430420153), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.568181455, 0.544289112, -0.262004286, 0.0134823024, -0.757156909, -0.653093934, -0.714727402, 0.449476719, -0.535850227, 0.699273229, 0.47400859, -0.535100818), Elapsed)
+			elseif Frame < 0.25757575018675216 then -- Time Frame: 0.28333333134651184
+				local Elapsed = 1.100000023841858 * (0.25757575018675216 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245704018, -0.421195537, -0.213201255, 0.8815552, 0.664586067, -0.733975589, 0.140020937, 0.61718744, 0.644845486, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.00420618e-06, 1.00000072, 2.47487333e-06, -0.959697366, 0.279475808, 0.0295673031, 0.027748188, -0.0104640052, 0.999560177, 0.279662251, 0.960095704, 0.00228733243), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.880293489, -0.465858221, -0.0897750258, -0.0414435416, -0.112995669, 0.992730796, -0.472615957, 0.877615035, 0.0801625401), Elapsed)
+				Lerp(tool, CFrame.new(0.0315339155, -0.018847499, -0.00158771686, 0.0288463309, 0.395967573, -0.917811334, -0.0358925797, 0.918011606, 0.394925922, 0.998939276, 0.0215504505, 0.0406935625), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.539393544, 0.547241688, -0.279471248, 0.0383584499, -0.790330231, -0.611479223, -0.747460246, 0.383436233, -0.54247576, 0.663198233, 0.477864981, -0.576032341), Elapsed)
+			elseif Frame < 0.2727272776532763 then -- Time Frame: 0.30000001192092896
+				local Elapsed = 1.100000023841858 * (0.2727272776532763 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703999, -0.427559406, -0.200133368, 0.881555259, 0.641675055, -0.75408721, 0.140020922, 0.636746705, 0.625539243, 0.450837582), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.21654773e-06, 1.00000072, 2.73308251e-06, -0.950892448, 0.307792425, 0.0326707549, 0.0304542147, -0.0120034227, 0.999464095, 0.308019638, 0.951377809, 0.00204038713), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.85460794, -0.509328961, -0.101139784, -0.0424377769, -0.125614613, 0.991171062, -0.517536759, 0.851354778, 0.0857364535), Elapsed)
+				Lerp(tool, CFrame.new(0.0404770337, 0.00796262547, -0.00085378834, 0.0277112704, 0.376187354, -0.926129162, -0.0337340198, 0.926309168, 0.375251085, 0.999046564, 0.0208433773, 0.0383595154), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.510605633, 0.550194263, -0.296938181, 0.0657346249, -0.819894075, -0.568729043, -0.776935756, 0.315593749, -0.54476738, 0.626138806, 0.477676094, -0.616259515), Elapsed)
+			elseif Frame < 0.2878787780267807 then -- Time Frame: 0.3166666626930237
+				local Elapsed = 1.100000023841858 * (0.2878787780267807 - Frame)
+				Lerp(joints.leftA, CFrame.new(-0.481817722, 0.553146899, -0.314405143, 0.0954476446, -0.845672488, -0.525098145, -0.802978337, 0.246353596, -0.542711616, 0.588316023, 0.473442972, -0.655542612), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.42702663e-06, 1.00000083, 2.99472595e-06, -0.94116497, 0.336047202, 0.0357889049, 0.0331333019, -0.0136350645, 0.999357939, 0.336319417, 0.941746473, 0.00169849209), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.826426387, -0.551619112, -0.112853236, -0.0427729115, -0.138347402, 0.989459693, -0.561417878, 0.822542608, 0.090739578), Elapsed)
+				Lerp(tool, CFrame.new(0.0482803658, 0.035136994, -0.000170616084, 0.0265300684, 0.356235415, -0.934019566, -0.0316000879, 0.934180319, 0.355399162, 0.999148428, 0.0200863387, 0.0360409357), Elapsed)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703962, -0.433518022, -0.18687582, 0.8815552, 0.618155837, -0.77348417, 0.140020937, 0.655702531, 0.605640054, 0.450837642), Elapsed)
+			elseif Frame < 0.30303030549330484 then -- Time Frame: 0.3333333432674408
+				local Elapsed = 1.100000023841858 * (0.30303030549330484 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703943, -0.439065605, -0.173441097, 0.8815552, 0.594050586, -0.792147815, 0.140020952, 0.674036682, 0.585166752, 0.450837582), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.64123082e-06, 1.00000095, 3.25561268e-06, -0.930587888, 0.363996416, 0.0388951004, 0.0357620865, -0.015345959, 0.999242544, 0.364317566, 0.931273937, 0.00126349367), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.796016693, -0.592269778, -0.124796018, -0.0424377769, -0.151061237, 0.987613082, -0.603785157, 0.791452527, 0.0951126441), Elapsed)
+				Lerp(tool, CFrame.new(0.0549328364, 0.0626389086, 0.000457769842, 0.0253032669, 0.336120993, -0.941478848, -0.0294917673, 0.941621423, 0.335379273, 0.99924469, 0.019279683, 0.0337389), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.427193403, 0.529173076, -0.353167772, 0.0966513157, -0.859521687, -0.501877606, -0.870317101, 0.171667159, -0.461604536, 0.482914925, 0.481407404, -0.731464446), Elapsed)
+			elseif Frame < 0.3181818058668092 then -- Time Frame: 0.3499999940395355
+				local Elapsed = 1.100000023841858 * (0.3181818058668092 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703924, -0.444196999, -0.159841955, 0.8815552, 0.569382191, -0.81006062, 0.140020967, 0.69173193, 0.56413877, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.84984708e-06, 1.00000095, 3.5155972e-06, -0.919260919, 0.391405851, 0.0419630744, 0.0383188017, -0.0171206594, 0.999118924, 0.391779393, 0.920058906, 0.000740152784), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.763720632, -0.630876601, -0.136841297, -0.0414435491, -0.163624078, 0.985651851, -0.644215286, 0.758433819, 0.0988173187), Elapsed)
+				Lerp(tool, CFrame.new(0.0604244694, 0.0904314443, 0.00102739292, 0.0240314454, 0.315853596, -0.948503554, -0.0274100527, 0.948629022, 0.315200925, 0.999335349, 0.0184238013, 0.0314544886), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.372569144, 0.505199254, -0.391930401, 0.10121882, -0.872265339, -0.478443235, -0.923570156, 0.0963876247, -0.371116847, 0.369828284, 0.479439944, -0.795841992), Elapsed)
+			elseif Frame < 0.3333333333333333 then -- Time Frame: 0.36666667461395264
+				local Elapsed = 1.100000023841858 * (0.3333333333333333 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703906, -0.448907256, -0.146091267, 0.881555259, 0.544174075, -0.827205479, 0.140020922, 0.708771467, 0.542575955, 0.450837553), Elapsed)
+				Lerp(joints.neck, CFrame.new(3.05473804e-06, 1.00000095, 3.76888784e-06, -0.90730834, 0.418054342, 0.0449673124, 0.0407835431, -0.0189414937, 0.99898845, 0.418483198, 0.908224523, 0.000136038288), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.72994411, -0.66710031, -0.14885807, -0.0398230627, -0.175907999, 0.983600795, -0.682345748, 0.723901629, 0.101837032), Elapsed)
+				Lerp(tool, CFrame.new(0.0647462904, 0.118477225, 0.00153432286, 0.0227151942, 0.295442492, -0.955090463, -0.0253559053, 0.955199897, 0.294873327, 0.999420404, 0.017519081, 0.0291887634), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.317944825, 0.481225461, -0.43069306, 0.109071642, -0.883684754, -0.455197453, -0.961822689, 0.0218083858, -0.272803217, 0.250999093, 0.467574298, -0.847569346), Elapsed)
+			elseif Frame < 0.3484848337068377 then -- Time Frame: 0.38333332538604736
+				local Elapsed = 1.100000023841858 * (0.3484848337068377 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703887, -0.453192025, -0.132202148, 0.8815552, 0.518450081, -0.843565881, 0.140020967, 0.725138843, 0.520498693, 0.450837582), Elapsed)
+				Lerp(joints.neck, CFrame.new(3.25776637e-06, 1.00000107, 4.01845318e-06, -0.894877017, 0.443736762, 0.0478834361, 0.0431385636, -0.0207888968, 0.998852789, 0.444223136, 0.895915985, -0.000538660213), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.695145488, -0.700673699, -0.160714626, -0.03762969, -0.187792599, 0.981487632, -0.717883587, 0.688324332, 0.104177058), Elapsed)
+				Lerp(tool, CFrame.new(0.0678904355, 0.146738783, 0.00197468931, 0.0213551205, 0.274897158, -0.961236477, -0.0233302731, 0.96133095, 0.274405837, 0.999499738, 0.0165659357, 0.0269427616), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.263320565, 0.457251638, -0.469455689, 0.120074987, -0.893583417, -0.432539761, -0.984417498, -0.0507895947, -0.168352604, 0.128468573, 0.446014702, -0.885757685), Elapsed)
+			elseif Frame < 0.36363636117336184 then -- Time Frame: 0.4000000059604645
+				local Elapsed = 1.100000023841858 * (0.36363636117336184 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703869, -0.457047194, -0.118187666, 0.8815552, 0.492234647, -0.859127343, 0.140020967, 0.740819514, 0.497928202, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(3.45334411e-06, 1.00000107, 4.26045153e-06, -0.88213253, 0.468265772, 0.0506884791, 0.0453683622, -0.0226417705, 0.998713672, 0.468811095, 0.883297503, -0.00127140526), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.659821689, -0.731405616, -0.17228201, -0.034935087, -0.199167415, 0.97934258, -0.750609636, 0.652210176, 0.105863258), Elapsed)
+				Lerp(tool, CFrame.new(0.0698501244, 0.175178334, 0.00234468165, 0.0199518539, 0.254227161, -0.966938734, -0.0213340968, 0.96701926, 0.253808141, 0.99957329, 0.0155648226, 0.0247175321), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.208696246, 0.433277816, -0.508218348, 0.13403973, -0.901791692, -0.410858989, -0.990966558, -0.12015903, -0.0595596135, 0.00434184074, 0.415130973, -0.909751415), Elapsed)
+			elseif Frame < 0.3939393890133904 then -- Time Frame: 0.4333333373069764
+				local Elapsed = 1.100000023841858 * (0.3939393890133904 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.024570385, -0.460469007, -0.104061142, 0.881555259, 0.465552509, -0.873873472, 0.140020967, 0.755796969, 0.474885523, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(3.63960862e-06, 1.00000119, 4.49211802e-06, -0.8692559, 0.491474181, 0.0533611551, 0.0474598333, -0.0244779531, 0.998573184, 0.492079109, 0.870548129, -0.00204767473), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.624493062, -0.759183288, -0.183437318, -0.0318264663, -0.209934875, 0.97719723, -0.78038168, 0.616091013, 0.106940761), Elapsed)
+				Lerp(tool, CFrame.new(0.0706196651, 0.203757957, 0.0026405463, 0.0185060501, 0.233442128, -0.972194552, -0.0193683095, 0.972262323, 0.233089715, 0.99964112, 0.0145161953, 0.0225141142), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.154071927, 0.409304023, -0.546980977, 0.150725991, -0.908168077, -0.390528321, -0.981356978, -0.185107768, 0.0517068207, -0.119248331, 0.375454158, -0.919137716), Elapsed)
+			elseif Frame < 0.4090908893868947 then -- Time Frame: 0.44999998807907104
+				local Elapsed = 1.100000023841858 * (0.4090908893868947 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703813, -0.463454336, -0.0898359567, 0.881555259, 0.438429058, -0.887791872, 0.140020967, 0.770058692, 0.45139277, 0.450837582), Elapsed)
+				Lerp(joints.neck, CFrame.new(3.98978591e-06, 1.00000131, 4.92017716e-06, -0.843878806, 0.533364296, 0.0582339056, 0.0511871539, -0.0280088838, 0.998296261, 0.534086585, 0.845421851, -0.00366529264), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.555936813, -0.805786729, -0.204063803, -0.0247733966, -0.229326963, 0.973034143, -0.83085537, 0.546000838, 0.107529223), Elapsed)
+				Lerp(tool, CFrame.new(0.0701944381, 0.232439592, 0.00285859918, 0.0170183778, 0.212551668, -0.977001607, -0.0174338166, 0.977057636, 0.212260172, 0.999703169, 0.0134205446, 0.0203335229), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.099447608, 0.3853302, -0.585743606, 0.16984722, -0.912603378, -0.371896386, -0.95575422, -0.244520545, 0.163534969, -0.240178943, 0.327665627, -0.913755655), Elapsed)
+			elseif Frame < 0.42424241685341885 then -- Time Frame: 0.46666666865348816
+				local Elapsed = 1.100000023841858 * (0.42424241685341885 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703794, -0.466000319, -0.0755256116, 0.881555259, 0.410889953, -0.900868416, 0.140020937, 0.783590138, 0.427471966, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.14066017e-06, 1.00000131, 5.1134266e-06, -0.831775904, 0.551815629, 0.0604013093, 0.0528082736, -0.0296580344, 0.998164117, 0.552593946, 0.833438635, -0.00447158795), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.523741841, -0.824730873, -0.213339046, -0.0210498869, -0.237828359, 0.971079111, -0.851616979, 0.513085485, 0.107200161), Elapsed)
+				Lerp(tool, CFrame.new(0.0685709119, 0.261184841, 0.00299521768, 0.0154895252, 0.191565439, -0.981357634, -0.0155315176, 0.981403053, 0.191329166, 0.999759436, 0.0122783752, 0.018176768), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.0448233485, 0.361356378, -0.624506235, 0.19107464, -0.915021241, -0.355283707, -0.914597869, -0.297376037, 0.274003685, -0.356371999, 0.272586554, -0.893697619), Elapsed)
+			elseif Frame < 0.4393939172269232 then -- Time Frame: 0.4833333194255829
+				local Elapsed = 1.100000023841858 * (0.4393939172269232 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703775, -0.468104571, -0.0611436926, 0.8815552, 0.382961363, -0.913090944, 0.140020952, 0.796378732, 0.403146058, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.28594649e-06, 1.00000143, 5.28572127e-06, -0.820326626, 0.568484068, 0.0623710454, 0.0542612299, -0.031200204, 0.998039246, 0.569315434, 0.822102487, -0.00525228772), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.493583769, -0.840936661, -0.221812129, -0.0173466802, -0.245474935, 0.969247758, -0.869525313, 0.482252628, 0.106574982), Elapsed)
+				Lerp(tool, CFrame.new(0.0657466576, 0.289955467, 0.00304685486, 0.0139202056, 0.17049323, -0.985260546, -0.0136622973, 0.985296488, 0.170306429, 0.999809802, 0.0110902218, 0.0160448588), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.00980103016, 0.337382555, -0.663268924, 0.214043796, -0.915380359, -0.340975255, -0.858595252, -0.342766881, 0.381215423, -0.465832114, 0.211163014, -0.859308302), Elapsed)
+			elseif Frame < 0.4545454446934474 then -- Time Frame: 0.5
+				local Elapsed = 1.100000023841858 * (0.4545454446934474 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703757, -0.469765067, -0.0467038043, 0.8815552, 0.35466975, -0.924448013, 0.140020981, 0.808412433, 0.378437936, 0.450837672), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.41074371e-06, 1.00000143, 5.45103103e-06, -0.809719622, 0.583302021, 0.0641318709, 0.0555432998, -0.032614667, 0.997923434, 0.584182382, 0.811600327, -0.00598977599), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.465904474, -0.854576588, -0.229416251, -0.0137753114, -0.252239048, 0.967566907, -0.884727716, 0.453954041, 0.105747245), Elapsed)
+				Lerp(tool, CFrame.new(0.0617203899, 0.31871286, 0.00301003386, 0.0123111494, 0.149344847, -0.988708556, -0.0118270246, 0.988736033, 0.149201736, 0.999854267, 0.0098566357, 0.0139387818), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.06442523, 0.313408732, -0.702031493, 0.238359958, -0.913674235, -0.329217374, -0.788708389, -0.379912794, 0.483327627, -0.566677928, 0.144450605, -0.811178446), Elapsed)
+			elseif Frame < 0.46969694506695175 then -- Time Frame: 0.5166666507720947
+				local Elapsed = 1.100000023841858 * (0.46969694506695175 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703738, -0.470980197, -0.0322196297, 0.8815552, 0.326041877, -0.934928417, 0.140020967, 0.819679618, 0.353371024, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.529953e-06, 1.00000143, 5.58956526e-06, -0.800132334, 0.596217334, 0.0656744391, 0.0566531271, -0.0338822603, 0.997818828, 0.597142041, 0.802107751, -0.00666728057), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.441100895, -0.865845442, -0.236096993, -0.0104415864, -0.258104086, 0.966060698, -0.897396803, 0.428595424, 0.10480915), Elapsed)
+				Lerp(tool, CFrame.new(0.0564918593, 0.347418785, 0.00288135372, 0.0106630959, 0.128130034, -0.991700053, -0.0100265453, 0.991720259, 0.128024831, 0.99989289, 0.00857818406, 0.0118595101), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.119049549, 0.28943491, -0.740794182, 0.263605475, -0.909932256, -0.320211768, -0.706137896, -0.408175588, 0.578586459, -0.65717721, 0.0735951364, -0.750134826), Elapsed)
+			elseif Frame < 0.4848484996264956 then -- Time Frame: 0.5333333611488342
+				local Elapsed = 1.100000023841858 * (0.4848484996264956 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.024570372, -0.471748769, -0.0177049078, 0.8815552, 0.297104925, -0.944522619, 0.140020952, 0.830169797, 0.327969104, 0.450837553), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.62681055e-06, 1.00000155, 5.7076104e-06, -0.791726053, 0.60719192, 0.0669911131, 0.0575903729, -0.0349857248, 0.997727096, 0.608155608, 0.793784618, -0.0072692968), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.41952157, -0.874945343, -0.241810828, -0.00744280219, -0.263061792, 0.96475023, -0.907714903, 0.406533301, 0.10384807), Elapsed)
+				Lerp(tool, CFrame.new(0.0500619635, 0.376034498, 0.00265749311, 0.00897681993, 0.106858715, -0.994233727, -0.00826170295, 0.994247794, 0.106785625, 0.999925613, 0.00725546852, 0.00980801694), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.173673868, 0.265461117, -0.779556751, 0.289346427, -0.904218853, -0.31411323, -0.612302363, -0.427069902, 0.665355265, -0.735775113, -0.000185787678, -0.677226305), Elapsed)
+			elseif Frame < 0.5 then -- Time Frame: 0.550000011920929
+				local Elapsed = 1.100000023841858 * (0.5 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703701, -0.472070277, -0.00317341834, 0.8815552, 0.267886341, -0.9532215, 0.140020967, 0.839873016, 0.302256346, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.71249223e-06, 1.00000155, 5.81005588e-06, -0.784643471, 0.616198301, 0.0680758506, 0.0583554246, -0.0359099545, 0.997649789, 0.617194653, 0.786771953, -0.00778199639), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.401462853, -0.882073402, -0.246524394, -0.00486511737, -0.267110407, 0.963653684, -0.915862441, 0.388070524, 0.102943532), Elapsed)
+				Lerp(tool, CFrame.new(0.0424326658, 0.404521525, 0.00233520824, 0.00725309458, 0.0855406746, -0.996308267, -0.00653330842, 0.996317267, 0.085493885, 0.999952376, 0.00588909397, 0.00778524671), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.228298187, 0.241487294, -0.81831944, 0.315140724, -0.896631896, -0.311026633, -0.508813858, -0.436270833, 0.742143095, -0.801121056, -0.0756248236, -0.593705416), Elapsed)
+			elseif Frame < 0.5151515003735043 then -- Time Frame: 0.5666666626930237
+				local Elapsed = 1.100000023841858 * (0.5151515003735043 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703664, -0.471944213, 0.0113610849, 0.8815552, 0.238413826, -0.961016774, 0.140020967, 0.848780155, 0.276257038, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.77209687e-06, 1.00000155, 5.89108095e-06, -0.77900511, 0.62321794, 0.0689239874, 0.0589490719, -0.0366422981, 0.997588277, 0.624240398, 0.781189382, -0.00819357391), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.38716656, -0.887409568, -0.250212967, -0.00278157741, -0.270252347, 0.962785542, -0.922005653, 0.373454332, 0.102164291), Elapsed)
+				Lerp(tool, CFrame.new(0.0336070769, 0.43284151, 0.00191134436, 0.00549272448, 0.0641858652, -0.997922838, -0.00484217051, 0.997927904, 0.0641595349, 0.999973238, 0.00447970163, 0.00579214189), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.282922506, 0.217513472, -0.857082069, 0.340545267, -0.887302101, -0.311004639, -0.397450477, -0.435620368, 0.807631075, -0.852092683, -0.151425987, -0.50100714), Elapsed)
+			elseif Frame < 0.5303030007470088 then -- Time Frame: 0.5833333134651184
+				local Elapsed = 1.100000023841858 * (0.5303030007470088 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703645, -0.471370786, 0.0258848257, 0.8815552, 0.20871526, -0.967901051, 0.140020967, 0.856882632, 0.249995798, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.81680036e-06, 1.00000155, 5.94556332e-06, -0.774907291, 0.628238797, 0.0695321187, 0.0593722388, -0.0371727012, 0.997543514, 0.62928021, 0.777132034, -0.00849454105), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.37682122, -0.891104996, -0.252858996, -0.00125063956, -0.272491813, 0.962157309, -0.926285207, 0.362877488, 0.10156624), Elapsed)
+				Lerp(tool, CFrame.new(0.0235894006, 0.460956037, 0.00138282927, 0.00369652826, 0.0428042188, -0.999076605, -0.00318907294, 0.99907887, 0.042792514, 0.999988079, 0.00302794436, 0.00382962916), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.337546825, 0.193539649, -0.895844698, 0.36512351, -0.876389563, -0.314047992, -0.28012529, -0.425130129, 0.860693991, -0.887814581, -0.226286799, -0.400723875), Elapsed)
+			elseif Frame < 0.5454545553065526 then -- Time Frame: 0.6000000238418579
+				local Elapsed = 1.100000023841858 * (0.5454545553065526 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703626, -0.470350474, 0.0403840132, 0.8815552, 0.178818882, -0.973867714, 0.140020967, 0.864172757, 0.223497629, 0.450837642), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.85032797e-06, 1.00000155, 5.98235056e-06, -0.772420168, 0.631253839, 0.069897905, 0.0596257634, -0.0374938883, 0.997516394, 0.632306814, 0.774669528, -0.00867794547), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.370560467, -0.893274665, -0.254450917, -0.000314831734, -0.273833364, 0.961777091, -0.928808212, 0.356476724, 0.101190574), Elapsed)
+				Lerp(tool, CFrame.new(0.0123849073, 0.488826662, 0.000746678212, 0.00186533621, 0.0214056112, -0.999769092, -0.00157478021, 0.999769688, 0.0214026868, 0.99999702, 0.00153449352, 0.00189861585), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.392171025, 0.169565856, -0.934607327, 0.388453245, -0.86408186, -0.320104182, -0.158854097, -0.404979885, 0.900420308, -0.907672644, -0.298921287, -0.294578671), Elapsed)
+			elseif Frame < 0.6060606109866097 then -- Time Frame: 0.6666666865348816
+				local Elapsed = 1.100000023841858 * (0.6060606109866097 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146454, -0.254714489, 0.0245703608, -0.46888423, 0.0548449308, 0.88155514, 0.148752958, -0.978911042, 0.140020952, 0.870643437, 0.196787536, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(4.85405326e-06, 1.00000167, 5.98793849e-06, -0.771586418, 0.632258952, 0.0700198859, 0.0597102568, -0.0376013964, 0.997507334, 0.633315921, 0.773843944, -0.00873951614), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.368464649, -0.893989861, -0.254982293, 0, -0.274280131, 0.961649835, -0.929641724, 0.354333967, 0.101062514), Elapsed)
+				Lerp(tool, CFrame.new(-4.31303452e-23, 0.516415358, 0, 1.91068547e-15, 0, -1, -4.37113883e-08, 1, 0, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.446795344, 0.145592034, -0.973369956, 0.4101336, -0.850590169, -0.329069287, -0.0357202478, -0.375515848, 0.926127434, -0.911325753, -0.36808148, -0.184395015), Elapsed)
+			elseif Frame < 0.7575757230937324 then -- Time Frame: 0.8333333134651184
+				local Elapsed = 1.100000023841858 * (0.7575757230937324 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.636107683, -0.264998615, -0.920762539, 0.673503757, 0.323065341, 0.664847076, 0.738985598, -0.273441911, -0.615735471, -0.0171256661, 0.906012475, -0.42290464), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -0.472435474, -0.88136524, 0, 0, 0, 1, -0.88136524, 0.472435474, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(4.67896461e-06, 1.63912773e-06, -1.0000006, -0.416292697, 0.841381073, -0.344642192, 0, 0.379048139, 0.925376952, 0.909230709, 0.385227621, -0.157794982), Elapsed)
+				Lerp(tool, CFrame.new(-0.0291023105, 0.422010839, -0.236264825, -0.0534019209, -0.175303474, -0.983065069, 0.465493917, 0.866591036, -0.179819942, 0.883438528, -0.467213511, 0.0353250653), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.486889958, -0.190491319, -0.954559803, -0.537443161, -0.589084148, -0.603435755, -0.833990455, 0.477315724, 0.276820481, 0.124958813, 0.652034879, -0.747820616), Elapsed)
+			elseif Frame < 0.7727272776532763 then 
+				local Elapsed = 1.100000023841858 * (0.7727272776532763 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.451254845, -0.301734626, -1.04385149, 0.63775748, 0.510117888, 0.577100694, 0.696130037, -0.0610727668, -0.715313435, -0.329648972, 0.857933521, -0.39405793), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -0.472435474, -0.88136524, 0, 0, 0, 1, -0.88136524, 0.472435474, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(4.67896461e-06, 1.63912773e-06, -1.0000006, -0.416292697, 0.841381073, -0.344642192, 0, 0.379048139, 0.925376952, 0.909230709, 0.385227621, -0.157794982), Elapsed)
+				Lerp(tool, CFrame.new(-0.0415488109, 0.423759013, -0.192677483, -0.0938178673, -0.287489295, -0.953177929, 0.369041264, 0.879155457, -0.301486671, 0.924665749, -0.380046844, 0.0236149207), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.572905719, -0.266887426, -0.647467256, -0.479143709, -0.410948396, -0.77559191, -0.758480966, 0.638549328, 0.130236566, 0.441733152, 0.650673807, -0.61765337), Elapsed)
+			else
+				local Elapsed = 1.100000023841858 * (1 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.266401947, -0.338470697, -1.16694045, 0.539053142, 0.678098738, 0.499603689, 0.581915855, 0.128999725, -0.802952707, -0.608929932, 0.723561406, -0.325058699), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -0.390669644, -0.920530915, 0, 0, 0, 1, -0.920530915, 0.390669644, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(4.76837158e-06, 1.71363354e-06, -1.00000036, -0.366098672, 0.864403546, -0.344642192, 0.0222882722, 0.378392279, 0.925376952, 0.930309117, 0.331097722, -0.157794982), Elapsed)
+				Lerp(tool, CFrame.new(-0.0521678105, 0.425054491, -0.150485873, -0.121485971, -0.398804247, -0.908953428, 0.264873385, 0.86950469, -0.416897625, 0.956599832, -0.291404784, 1.82776136e-15), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.65892148, -0.343283534, -0.340374708, -0.343698025, -0.24073863, -0.907698572, -0.616709709, 0.786798596, 0.0248421282, 0.708195388, 0.568324685, -0.418886989), Elapsed)
+			end  
+		end
+	end
+
+	function customAttacks.tiltedScale()
+		if cooldowns.tiltedScale > os.clock() then 
+			doingR = false
+			return 
+		end
+		local scale = attackModels.TiltedScale:Clone()
+
+		for k, v in next, scale:GetDescendants() do 
+			pcall(function()
+				if v:IsA("BasePart") then
+					v.Transparency = 1
+				end
+				if v:IsA("Beam") then
+					v.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 1) })
+				end
+			end)
+		end
+
+		scale.Transparency = 1
+
+		local leftCup, rightCup = scale.LeftCup, scale.RightCup
+		local originalLC, originalRC = leftCup.C0, rightCup.C0 
+		local origScale = CFrame.new(0, -1, 0)
+		local scaleW = Instance.new("Weld")
+		scaleW.Part0 = leftArm
+		scaleW.Part1 = scale
+		scaleW.C0 = origScale
+		scaleW.Parent = leftArm
+
+		scale.Parent = leftArm
+
+		local ix = 0
+		local rotationX = 0
+		local posX, posY, posZ = 0, 0, 0
+		local rotationScale = 0
+		local min, max = -3, 3
+		local initiated = false
+
+		local sound = Instance.new("Sound")
+		sound.SoundId = "rbxassetid://14704671599"
+		sound.Volume = 0.5
+		sound:Play()
+		sound.Parent = scale
+
+		local tweened = false
+		local rot, rot2 = CFrame.new(), CFrame.new()
+
+		removeModels[scale] = scale
+		
+		rUnequip = function()
+			cooldowns.tiltedScale = os.clock() + 7.5			
+		end
+
+		rCallback = function(delta)
+			Frame = (Frame + delta)
+			--ix = ix + 1 * delta * 60 
+
+			--if ix > 9e9 then ix = 0 end 
+
+			swap({
+				root = true,
+				leftA = true,
+				rightA = true,
+				neck = true
+			})
+
+			joints.rightA.C0 = joints.rightA.C0:Lerp(originalC0.rightA * CFrame.new(-0.025, -0.755 + rad(2 * sin(i/50)), -0.093) * CFrame.Angles(math.rad(-11.02 + 4 * sin(i/50)), math.rad(-27.59 - 1.15 * sin(i/50)), math.rad(103.51 + 1.5 * sin(i/50))), alphaFromStep(.3, delta))
+			tool.Grip = tool.Grip:Lerp((originalGrip * CFrame.new(-0.04, 0.433 + .007 * sin(i/50), 0.03 - 0.03 * sin(i/50)) * CFrame.Angles(rad(-.48 - 2* sin(i/50)), rad(-3.373 - 1.166 * sin(i/50)), rad(42.69 + 0.34599 * sin(i / 50)))):Inverse(), alphaFromStep(.3, delta))
+
+			if not tweened then
+				for k, v in next, scale:GetDescendants() do 
+					pcall(function()
+						if v:IsA("BasePart") then
+							v.Transparency = 1 - sineAlpha(Frame / .3)
+						end
+						if v:IsA("Beam") then
+							v.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1 - sineAlpha(Frame / .2)), NumberSequenceKeypoint.new(1, 1 - sineAlpha(Frame / .3)) })
+						end
+					end)
+				end
+
+				scale.Transparency = 1 - sineAlpha(Frame / .3)
+
+				if Frame > .3 then
+					tweened = true
+				end
+			end
+
+			if Frame >= 2 and not initiated then
+				initiated = true 
+
+				local dmg = 70
+				local ping = Instance.new("Sound")
+				ping.SoundId = "rbxassetid://14704679311"
+				ping.Volume = 0.5
+				ping.Parent = scale
+				ping:Play()
+
+				areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -10.25), 120, dmg, hits2, function(hum, char, ragdoll, dmg)
+					local player = players:GetPlayerFromCharacter(char)
+
+					if not player then
+						hum:TakeDamage(165)
+					else
+						hum:TakeDamage(dmg)
+					end
+
+					if hum.Health <= 0 then
+						hum.Health = 0
+						humanoid.Health = humanoid.Health + 37.5
+					end
+				end, 120, nil, true)
+			end
+
+			if Frame >= 3 then
+				removeModels[scale] = nil
+				for k, v in next, scale:GetDescendants() do 
+					pcall(function()
+						if v:IsA("BasePart") then
+							v.Transparency = 1
+						end
+						if v:IsA("Beam") then
+							v.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 1) })
+						end
+					end)
+				end
+
+				scale.Transparency = 1
+
+				task.delay(3.5, pcall, game.Destroy, scale)
+				swap({
+					root = 0.08,
+					neck = 0.08,
+					leftA = 0.08
+				})
+				rUnequip = nil
+				doingR = false
+				Frame = 0
+				cooldowns.tiltedScale = os.clock() + 7.5
+				return
+			end
+
+			if Frame < 2 then
+				if Frame <= 0.65 then
+					rotationX = sineAlpha(Frame / 0.65) * -10
+				else
+					rotationX = -10 + sineAlpha(Frame / 2) * 10
+				end
+
+				if Frame <= 0.745 then
+					posX = sineAlpha(Frame / 0.745) * -0.35
+					posY = sineAlpha(Frame / 0.745) * -0.4
+					posZ = sineAlpha(Frame / 0.745) * -0.1
+				else
+					local Frame = Frame - 0.745
+					posX = -0.35 + sineAlpha(Frame / 1.255) * -0.266
+					posY = -0.4 + sineAlpha(Frame / 1.255) * 0.9
+					posZ = -0.1 + sineAlpha(Frame / 1.255) * -0.05
+				end
+
+				local alpha = sineAlpha(Frame / 2)
+
+				min = -1.5
+				max = -min
+
+				rot = rot:Lerp(CFrame.Angles(rad(rng:NextNumber(-min*1.5, max*1.5)), rad(rng:NextNumber(-2.2*1.5, 2.2*1.5)), rad(rng:NextNumber(-2.2*1.5, 2.2*1.5))), .75)
+
+				-- 
+				scaleW.C0 = scaleW.C0:Lerp(origScale * CFrame.Angles(rad(alpha * -135), 0, 0), alphaFromStep(.3, delta))
+				joints.root.C0 = joints.root.C0:Lerp(originalC0.root * CFrame.Angles(0, 0, rad(alpha * -30)), alphaFromStep(.3, delta))
+				joints.neck.C0 = joints.neck.C0:Lerp(originalC0.neck * CFrame.Angles(0, 0, rad(alpha * 24.54)), alphaFromStep(.3, delta))
+				joints.leftA.C0 = (joints.leftA.C0 * rot2:Inverse()):Lerp(originalC0.leftA * CFrame.new(posX, posY, posZ) * CFrame.Angles(rad(rotationX), rad(alpha * 30), rad(alpha * -135)), alphaFromStep(.3, delta)) * rot
+
+				rot2 = rot
+			elseif Frame < 2.34 then
+				local Frame = Frame - 2
+				if Frame <= .2 then
+					rotationScale = sineAlpha(Frame / .2) * -17.5
+				else
+					rotationScale = -17.5 + sineAlpha((Frame - .2) / .13) * 2.5
+				end
+				scaleW.C0 = scaleW.C0:Lerp(origScale * CFrame.Angles(rad(-135), 0, rad(rotationScale)), alphaFromStep(.3, delta))
+				leftCup.C0 = leftCup.C0:Lerp(originalLC * CFrame.Angles(0, 0, rad(-rotationScale)), alphaFromStep(.3, delta))
+				rightCup.C0 = rightCup.C0:Lerp(originalRC * CFrame.Angles(0, 0, rad(-rotationScale)), alphaFromStep(.3, delta))
+				joints.root.C0 = joints.root.C0:Lerp(originalC0.root * CFrame.Angles(0, 0, rad(-30)), alphaFromStep(.3, delta))
+				joints.neck.C0 = joints.neck.C0:Lerp(originalC0.neck * CFrame.Angles(0, 0, rad(24.54)), alphaFromStep(.3, delta))
+				joints.leftA.C0 = joints.leftA.C0:Lerp(originalC0.leftA * CFrame.new(-0.616, 0.5, -0.15) * CFrame.Angles(0, rad(30), rad(-135)), alphaFromStep(.3, delta))
+			else
+				-- 0.66
+				local Frame = Frame - 2.34
+				local max = 3 - 2.34
+				local rot = rad(-15 + 15 * sineAlpha(Frame / max))
+
+				if Frame > 0.4 then
+					local sineAlpha2 = sineAlpha((Frame - 0.4) / 0.5)
+
+					for k, v in next, scale:GetDescendants() do 
+						pcall(function()
+							if v:IsA("BasePart") then
+								v.Transparency = sineAlpha2
+							end
+							if v:IsA("Beam") then
+								v.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, sineAlpha2), NumberSequenceKeypoint.new(1, sineAlpha2) })
+							end
+						end)
+					end
+
+					scale.Transparency = sineAlpha2
+				end
+
+				local sineAlpha = sineAlphaIn(Frame / max)
+
+				scaleW.C0 = scaleW.C0:Lerp(origScale * CFrame.Angles(rad(-135 + sineAlpha * 60), 0, rot), alphaFromStep(.3, delta))
+				leftCup.C0 = leftCup.C0:Lerp(originalLC * CFrame.Angles(0, 0, -rot), alphaFromStep(.3, delta))
+				rightCup.C0 = rightCup.C0:Lerp(originalRC * CFrame.Angles(0, 0, -rot), alphaFromStep(.3, delta))
+				joints.leftA.C0 = joints.leftA.C0:Lerp(originalC0.leftA * CFrame.new(-0.616 + sineAlpha * 0.366, 0.5 - sineAlpha * 0.75, -0.15 + sineAlpha * 0.15) * CFrame.Angles(0, rad(30 + sineAlpha * -30), rad(-135 + sineAlpha * 60)), alphaFromStep(.3, delta))
+				joints.root.C0 = joints.root.C0:Lerp(originalC0.root * CFrame.Angles(0, 0, rad(-30 + 30 * sineAlpha)), alphaFromStep(.3, delta))
+				joints.neck.C0 = joints.neck.C0:Lerp(originalC0.neck * CFrame.Angles(0, 0, rad(24.54 - 24.54 * sineAlpha)), alphaFromStep(.3, delta))
+			end
+		end
+	end
+
+	remote.OnServerEvent:Connect(function(player, data)
+		if player ~= plr then return end 
+		pcall(function()
+			if data.method == "mouse" then
+				hasMouse = data.data.hasMouse
+				hit = data.data.hit
+			end
+			if data.method == "click" then
+				if attacks.M1 then attacks.M1() end
+			end
+			if data.method == "key" and attacks[data.data] then
+				attacks[data.data]()
+			end
+		end)
+	end) 
+
+	tool.Equipped:Connect(function()
+		disabling = {}
+		for k, v in next, joints do 
+			v.C0 = originalC0[k]
+		end
+		equipped = true
+	end)
+
+	tool.Unequipped:Connect(function()
+		if peaceForAll then
+			cooldowns.e = os.clock() + 3.5
+		end
+		eyePool = {}
+		for k, v in next, eyes do 
+			eyePool[k] = v
+			v.Transparency = 0
+		end
+
+		if rUnequip then rUnequip() end
+		humanoid.JumpPower = 50
+		humanoid.WalkSpeed = 16
+		lerpClock = {}
+		if setFOV then
+			setFOV = false
+			remote:FireClient(plr, "FOV", 70, .3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		end
+		doingR = false
+		peaceForAll = false
+		groundSmashed = false 
+		didSwing = false
+		swinging = false
+		M1combo = 0
+		mergeP2Reach = false
+		cooldownE = false
+		equipped = false 
+		swap(joints, true)
+		rCallback = nil
+		rUnequip = nil
+		trail.Enabled = false
+
+		for k, v in next, removeModels do 
+			v:Destroy()
+		end
+	end)
+
+	local HBC
+	local maxHealth = humanoid.MaxHealth - 100
+
+	HBC = game:GetService("RunService").Heartbeat:Connect(function(delta)
+		--modelHighlight.Parent = not modelHighlight.Parent and char or nil 
+		if birdIndex ~= 0 then 
+			local birdsLeft = 3
+
+			for k, v in next, birdHandles do
+				pcall(function()
+					local handle = v[1]
+					local backpack = v[2]:FindFirstChildOfClass("Backpack")
+					local char = v[2].Character
+					local tool = handle.Parent
+
+					if not backpack or not tool or not tool.Parent or not char or (tool.Parent ~= backpack and tool.Parent ~= char) then
+						birdsLeft = birdsLeft - 1
+					end
+				end)
+			end
+
+			humanoid.MaxHealth = maxHealth + 300 * birdsLeft
+		end
+
+		if not tool.Parent or (tool.Parent ~= backpack and tool.Parent ~= char) then
+			if playerAdded == true then
+				playerAdded = false
+			else
+				playerAdded:Disconnect()
+			end
+			pcall(game.Destroy, tool)
+			HBC:Disconnect()
+			return
+		end
+
+		local set = {}
+
+		for k, v in next, disabling do 
+			v.alpha = math.min(1, v.alpha + alphaFromStep(v.inc or 0.1, delta))
+			v.joint.C0 = v.C0:Lerp(originalC0[k], quad(v.alpha))
+			if v.alpha == 1 then
+				v.joint.Enabled = false 
+				v.joint2.Enabled = true
+				v.joint.C0 = originalC0[k]
+			else
+				set[k] = v
+			end
+		end
+
+		disabling = set
+
+		if doingR then
+			return rCallback(delta)
+		end
+
+		if peaceForAll then 
+			swap({
+				rightA = true,
+				neck = true,
+				leftL = true,
+				leftA = true,
+				root = true,
+				rightL = true
+			})
+			Frame = (Frame + delta / 1.25)
+
+			if Frame >= 0.48 and Frame <= 0.62 then
+				if not didSwing then 
+					setFOV = false
+					birdSmash:Play()
+					remote:FireClient(plr, "FOV", 70, .3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+					areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -10.25), 55, 20, hits2, onEHit, 50, {
+						stun = true,
+						push = 0,
+						Y = 50,
+						angular = true,
+						time = 2.5
+					})
+				end
+
+				didSwing = true
+				trail.Enabled = true
+				areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -6), Vector3.new(6, 7.5, 12), 85, hits, onEHit, nil)
+			end
+
+			if not didSwing and Frame >= 0.62 then
+				setFOV = false
+				birdSmash:Play()
+				remote:FireClient(plr, "FOV", 70, .3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+
+				didSwing = true
+				trail.Enabled = true
+				areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -6), Vector3.new(6, 7.5, 12), 85, hits, onEHit, nil)
+				areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -5.25), 50, 20, hits2, onEHit, 50, {
+					stun = true,
+					push = 0,
+					Y = 50,
+					angular = true,
+					time = 2.5
+				})
+			end
+
+			if Frame >= 0.58 then
+				if not groundSmashed then
+					local params = RaycastParams.new()
+					params.IgnoreWater = true
+					params.FilterDescendantsInstances = ignore
+					params.FilterType = Enum.RaycastFilterType.Exclude
+					params.RespectCanCollide = true
+
+					local ground = workspace:Raycast((rootPart.CFrame * CFrame.new(0, -2.8, -10)).Position, Vector3.new(0, -1, 0), params)
+
+					if ground then
+						local part = Instance.new("Part")
+						part.CanCollide = false
+						part.CanQuery = false 
+						part.Anchored = true 
+						part.Transparency = 1
+
+						local ParticleEmitter = Instance.new("ParticleEmitter")
+						ParticleEmitter.Parent = part
+						ParticleEmitter.Acceleration = Vector3.new(0, -100, 0)
+						ParticleEmitter.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.new(0.47451, 0.47451, 0.47451)), ColorSequenceKeypoint.new(1, Color3.new(0.427451, 0.427451, 0.427451))})
+	--					ParticleEmitter.Drag = 10
+						ParticleEmitter.Enabled = false
+						ParticleEmitter.Lifetime = NumberRange.new(0.6, 0.9)
+						ParticleEmitter.LightInfluence = 1
+						ParticleEmitter.Rate = 100
+						ParticleEmitter.RotSpeed = NumberRange.new(-360, -360)
+						ParticleEmitter.Rotation = NumberRange.new(-360, 360)
+						ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 1.6249996423721313), NumberSequenceKeypoint.new(0.7, 1.4249996423721313), NumberSequenceKeypoint.new(1, 0)})
+						ParticleEmitter.Speed = NumberRange.new(30, 60)
+						ParticleEmitter.SpreadAngle = Vector2.new(30, 30)
+						ParticleEmitter.Texture = "rbxassetid://11613105456"
+
+						local smashImage = Instance.new("ImageHandleAdornment")
+						local shockwave = Instance.new("ImageHandleAdornment")
+
+						smashImage.Image = "rbxassetid://999412426"
+						smashImage.CFrame = (CFrame.lookAt(ground.Position, ground.Position + ground.Normal) + Vector3.new(0, 0.01, 0)) * CFrame.Angles(0, 0, 2 * math.pi * math.random())
+						smashImage.Size = Vector2.new()
+
+						shockwave.Image = "rbxassetid://1057939773"
+						shockwave.CFrame = smashImage.CFrame
+						shockwave.Size = Vector2.new()
+						shockwave.Color3 = Color3.new(10, 10, 10)
+
+						local tweeen = tweenService:Create(smashImage, TweenInfo.new(.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+							Size = Vector2.new(37, 37)
+						})
+
+						tweeen:Play()
+
+						local tweeen2 = tweenService:Create(shockwave, TweenInfo.new(.55, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+							Size = Vector2.new(17, 17),
+							Transparency = 1
+						})
+
+						tweeen2:Play()
+
+						smashImage.Adornee = workspace.Terrain
+						smashImage.Parent = workspace.Terrain
+						shockwave.Adornee = workspace.Terrain
+						shockwave.Parent = workspace.Terrain
+
+						part.Size = Vector3.new(37, 0, 37)
+						part.Position = smashImage.CFrame.Position
+						part.Parent = workspace.Terrain
+
+						ParticleEmitter:Emit(70)
+
+						task.delay(1, pcall, game.Destroy, part)
+						task.delay(.7, pcall, game.Destroy, shockwave)
+
+						task.delay(5, function()
+							tweeen = tweenService:Create(smashImage, TweenInfo.new(3, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+								Transparency = 1
+							})
+							tweeen:Play()
+							task.delay(3.5, pcall, game.Destroy, smashImage)
+						end)
+					end
+				end
+
+				groundSmashed = true
+			end
+
+			if Frame >= 0.62 then
+				trail.Enabled = false 
+			end
+
+			if Frame >= 1 then
+				humanoid.JumpPower = 50
+				humanoid.WalkSpeed = 16
+				for k, v in next, lerpClock do 
+					v.T:Cancel()
+				end
+				lerpClock = {}
+				trail.Enabled = false
+				peaceForAll = false
+				cooldowns.e = os.clock() + 3.5
+
+				swap({
+					neck = false,
+					leftL = false,
+					leftA = false,
+					root = false,
+					rightL = false
+				})
+
+				return
+			end
+
+			if Frame < 0.0800000011920929 then -- Time Frame: 0.10000000149011612
+				local Elapsed = 1.25 * (0.0800000011920929 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146633, -0.254714191, 0.024570331, -0.270272404, -0.387057096, 0.88155514, 0.932697415, -0.332369924, 0.140020952, 0.238806307, 0.860067964, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1, -1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(tool, CFrame.new(-0.253597915, -0.36997515, -0.016803585, 0.0403703302, 0.681903303, -0.730327249, -0.0729321241, 0.730984688, 0.678485513, 0.996519387, 0.0258735977, 0.0792428702), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1, -1, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0), Elapsed)
+			elseif Frame < 0.25333333015441895 then -- Time Frame: 0.3166666626930237
+				local Elapsed = 1.25 * (0.25333333015441895 - Frame)
+				Lerp(joints.leftA, CFrame.new(-0.417558312, 0.20178774, -0.458092272, -0.482617259, -0.779345989, -0.399625182, -0.854646206, 0.518811643, 0.0203521252, 0.191468924, 0.35136047, -0.916452646), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.26861787, -0.743316531, -0.443924427, 0.350123644, 0.0089315623, -0.936660945, -0.0424952842, 0.999076486, -0.00635800045, 0.9357391, 0.0420297571, 0.350179851), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.07808769, -0.646491349, -0.460059762, 0.315954149, -0.0832002386, 0.945119441, -0.0164691694, 0.995516598, 0.0931424275, -0.948631525, -0.0449940711, 0.313167334), Elapsed)
+				Lerp(joints.root, CFrame.new(1.45037973e-06, -0.193316102, 0.70034802, -0.864471197, -0.495066077, 0.0871732384, 0.0187953487, 0.141461939, 0.989765286, -0.502330899, 0.857262015, -0.112984836), Elapsed)
+				Lerp(tool, CFrame.new(0.0139526688, -0.0358050428, -0.00101237872, 0.0194746125, 0.247311175, -0.968740404, -0.020675417, 0.968816578, 0.246914983, 0.999596596, 0.0152205387, 0.0239805896), Elapsed)
+				Lerp(joints.rightA, CFrame.new(0.907146871, -0.254714489, 0.0245703403, 0.659592032, -0.467506647, 0.588537157, 0.588578463, -0.165714502, -0.791273952, 0.46745497, 0.8683182, 0.165860429), Elapsed)
+			elseif Frame < 0.3333333253860474 then -- Time Frame: 0.4166666567325592
+				local Elapsed = 1.25 * (0.3333333253860474 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.895068944, -0.0128747225, 0.0736230761, 0.412410021, -0.762108743, 0.49910751, 0.187391534, -0.465185106, -0.865151703, 0.891517043, 0.450325727, -0.0490342379), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.37452531, -0.689720988, -0.564362824, 0.514837503, -0.00467221811, -0.857275069, 0.188781306, 0.976056397, 0.108053222, 0.836243987, -0.217467353, 0.503392458), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.13238418, -0.695533156, -0.470748961, 0.303459048, -0.120683715, 0.945170939, 0.0543626063, 0.992523789, 0.109276146, -0.951292455, 0.0182211213, 0.307751), Elapsed)
+				Lerp(joints.root, CFrame.new(2.16563535e-06, -0.289974153, 1.05052197, -0.674751282, -0.736871958, 0.0415975973, 0.00441148505, 0.0523341037, 0.998619854, -0.738031983, 0.674003601, -0.0320618041), Elapsed)
+				Lerp(tool, CFrame.new(-0.00269689783, 0.214615971, -0.215097398, 0.020970922, -0.159787714, -0.986929238, 0.457816154, 0.879103065, -0.132602096, 0.888799846, -0.44905138, 0.0915893167), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.317867398, 0.170791745, -0.603937805, -0.0974286795, -0.985858917, 0.136345506, -0.985272467, 0.114886135, 0.126647025, -0.140520364, -0.12199837, -0.98253274), Elapsed)
+			elseif Frame < 0.4 then -- Time Frame: 0.5
+				local Elapsed = 1.25 * (0.4 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.882990956, 0.228965133, 0.122675806, -0.210206628, -0.634767592, 0.74356091, -0.00656888634, -0.75962013, -0.65033412, 0.977634907, -0.141588762, 0.155507207), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.3461237, -0.76446718, -0.462839037, 0.519501746, 0.000521019101, -0.85446924, 0.348348975, 0.912996173, 0.212346539, 0.780237734, -0.407967865, 0.4741216), Elapsed)
+				Lerp(joints.root, CFrame.new(2.1557014e-06, -0.289974123, 1.05052209, -0.644855857, -0.76094389, -0.0715921298, 0.015253678, -0.106464215, 0.994199514, -0.76415205, 0.640023351, 0.0802612677), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.13370371, -0.734950006, -0.46004498, 0.308985949, -0.108369552, 0.944872022, -0.0733123943, 0.987817049, 0.137269139, -0.948236644, -0.111685075, 0.297276855), Elapsed)
+				Lerp(tool, CFrame.new(-0.149024382, 0.258605868, -0.165114701, -0.0995716527, -0.43688345, -0.893990159, 0.494070083, 0.758164585, -0.425535381, 0.863700986, -0.484064728, 0.140361473), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.474711895, 0.426503062, -0.490577936, 0.353311956, -0.844115138, 0.403285146, -0.935470104, -0.315025687, 0.160170555, -0.00815710425, -0.433851361, -0.900947332), Elapsed)
+			elseif Frame < 0.48000001907348633 then -- Time Frame: 0.6000000238418579
+				local Elapsed = 1.25 * (0.48000001907348633 - Frame)
+				Lerp(joints.rightA, CFrame.new(1.01286769, 0.225897431, 0.168357044, 0.502518952, -0.387447655, 0.77289021, -0.17620863, -0.921096504, -0.347175509, 0.846419156, 0.0382719934, -0.53113991), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.31772208, -0.839213371, -0.36131525, 0.524929702, 0.00452287495, -0.851133883, 0.49348563, 0.81313616, 0.308673978, 0.693484843, -0.582054675, 0.424607247), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.705316782, 0.523337841, -0.0213681459, 0.631589293, -0.76425463, -0.130423158, -0.734689236, -0.643706799, 0.214178354, -0.247641116, -0.0394524932, -0.968048334), Elapsed)
+				Lerp(joints.root, CFrame.new(2.14576721e-06, -0.289974123, 1.05052209, -0.615506411, -0.765537322, -0.187361777, 0.0322333463, -0.261981636, 0.964534342, -0.787472486, 0.587637842, 0.185927212), Elapsed)
+				Lerp(tool, CFrame.new(-4.23595934e-23, 0.50718683, 0, 1.91068547e-15, 0, -1, -4.37113883e-08, 1, 0, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.15493846, -0.830573559, -0.488059342, 0.347012132, -0.0880956948, 0.933713973, -0.399423152, 0.886893332, 0.232122749, -0.848553836, -0.453496426, 0.272575527), Elapsed)
+			elseif Frame < 0.5733333110809327 then -- Time Frame: 0.7166666388511658
+				local Elapsed = 1.25 * (0.5733333110809327 - Frame)
+				Lerp(joints.rightA, CFrame.new(1.42289734, 0.628604054, -0.642433643, 0.27115798, -0.39729026, 0.876717687, 0.945119262, -0.0625869036, -0.320675343, 0.182272196, 0.915556431, 0.358515739), Elapsed)
+				Lerp(joints.neck, CFrame.new(-1.4975667e-06, 0.999999166, 7.20564276e-06, -0.736674547, -0.668812871, 0.0999954939, 0.0913103297, 0.0481380932, 0.994657934, -0.670054555, 0.741869986, 0.0256071389), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.36310911, -0.837779641, 0.0168750584, 0.461915344, 0.249410763, -0.851133704, 0.0560801178, 0.949513137, 0.308674246, 0.8851493, -0.190313026, 0.424607724), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.20872438, -0.375177383, -0.585280597, 0.234382123, 0.00176656991, 0.972142935, 0.534345567, 0.835155308, -0.13034749, -0.812120616, 0.550011337, 0.194801539), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.371238708, -0.487742066, -1.51420593, -0.822387218, 0.514612794, -0.242596224, -0.00236269832, 0.4233163, 0.905978858, 0.568923235, 0.745638609, -0.346914053), Elapsed)
+				Lerp(tool, CFrame.new(-0.0516935885, 0.448033512, -0.0096896803, 0.0212315731, -0.431572795, -0.90182817, 0.112648845, 0.897320032, -0.426763356, 0.993407965, -0.092529051, 0.0676676929), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.901201963, -0.0500843525, -0.584784746, -0.21153, -0.862960219, -0.458862513, -0.915912688, 0.0111671686, 0.401222497, -0.341114879, 0.505148709, -0.792758346), Elapsed)
+			elseif Frame < 0.6 then -- Time Frame: 0.75
+				local Elapsed = 1.25 * (0.6 - Frame)
+				Lerp(joints.rightA, CFrame.new(1.71621013, 0.477042705, -0.819153607, 0.594209194, -0.217568308, 0.774324179, 0.75845015, 0.47200197, -0.449406028, -0.267706275, 0.854327559, 0.445484906), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.37638438, -0.77138555, 0.209136784, 0.432810962, 0.297062874, -0.851133704, -0.0450907052, 0.950097561, 0.308673918, 0.90035677, -0.0952188671, 0.424607217), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.799502015, -0.498888016, -0.602398932, -0.349088877, -0.860235214, -0.371661931, -0.860976398, 0.137856722, 0.489605904, -0.36994046, 0.490908116, -0.78876698), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.556516826, -0.633861423, -1.91757011, -0.700567424, 0.646185517, -0.302736849, 0.0798456743, 0.492567688, 0.866603494, 0.709105015, 0.582941949, -0.39667201), Elapsed)
+				Lerp(tool, CFrame.new(-0.0618918538, 0.441204369, -0.0125733092, 0.0169215556, -0.560685337, -0.827856123, 0.150659055, 0.819951117, -0.552251935, 0.988440931, -0.115379065, 0.0983471647), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.31194592, -0.227827668, -0.617470145, 0.492268264, 0.00176656246, 0.870441675, 0.478028029, 0.835155249, -0.272038192, -0.727434635, 0.550011337, 0.410275996), Elapsed)
+			elseif Frame < 0.6266666889190674 then -- Time Frame: 0.7833333611488342
+				local Elapsed = 1.25 * (0.6266666889190674 - Frame)
+				Lerp(joints.leftA, CFrame.new(0.867240548, -0.38159132, -0.578863025, -0.294408917, -0.889737368, -0.348842084, -0.839692295, 0.0665329397, 0.538971424, -0.456333578, 0.451597989, -0.766693592), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.37503457, -0.783281982, 0.202100679, 0.429060817, 0.28794539, -0.856150866, -0.0505603291, 0.953998983, 0.295515835, 0.901859462, -0.0835070163, 0.423882186), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.31169677, -0.22584492, -0.616275728, 0.49133262, -0.00540214777, 0.870955288, 0.486414373, 0.831208646, -0.269245684, -0.722491026, 0.55593437, 0.41102758), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.556517959, -0.633860052, -1.91756988, -0.700567424, 0.646185577, -0.302736849, 0.0856911466, 0.49735862, 0.863302648, 0.708422482, 0.578859806, -0.403805614), Elapsed)
+				Lerp(tool, CFrame.new(-0.061891824, 0.441204339, -0.0125733074, 0.0169215556, -0.560685277, -0.827856064, 0.150659069, 0.819951057, -0.552251935, 0.988440931, -0.115379065, 0.0983471572), Elapsed)
+				Lerp(joints.rightA, CFrame.new(1.64572752, 0.570432663, -0.873265147, 0.516956806, -0.177608132, 0.837383389, 0.81205827, 0.411186576, -0.414110154, -0.270771474, 0.894081116, 0.35679388), Elapsed)
+			elseif Frame < 0.6400000095367432 then -- Time Frame: 0.800000011920929
+				local Elapsed = 1.25 * (0.6400000095367432 - Frame)
+				Lerp(joints.leftA, CFrame.new(0.825124979, -0.446573257, -0.609747827, -0.320573062, -0.852217972, -0.41346997, -0.89052248, 0.122397661, 0.438165009, -0.322804332, 0.508668125, -0.798156679), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.37368488, -0.795178473, 0.195064574, 0.42535904, 0.278734654, -0.861032307, -0.0560833327, 0.957680702, 0.282316059, 0.903285325, -0.0717961043, 0.422990531), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.31144762, -0.223862231, -0.61508137, 0.490326703, -0.0125629604, 0.871448159, 0.494759172, 0.827172875, -0.266455203, -0.717490792, 0.561807096, 0.411800623), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.556519151, -0.63385874, -1.91756976, -0.700567365, 0.646185637, -0.302736878, 0.0915309042, 0.502115846, 0.859942913, 0.707691669, 0.574738145, -0.410911918), Elapsed)
+				Lerp(tool, CFrame.new(-0.061891824, 0.441204339, -0.0125733092, 0.0169215519, -0.560685277, -0.827856064, 0.150659069, 0.819950998, -0.552251935, 0.988440931, -0.115379065, 0.0983471647), Elapsed)
+				Lerp(joints.rightA, CFrame.new(1.70227838, 0.470262825, -0.830926001, 0.625108361, -0.182677358, 0.758860052, 0.738316715, 0.453812957, -0.498941272, -0.253235251, 0.872171342, 0.418556064), Elapsed)
+			else
+				local Elapsed = 1.25 * (1 - Frame)
+				Lerp(joints.rightA, CFrame.new(1.71621013, 0.477042705, -0.819153607, 0.594209194, -0.217568308, 0.774324179, 0.75845015, 0.47200197, -0.449406028, -0.267706275, 0.854327559, 0.445484906), Elapsed)
+				Lerp(joints.leftL, CFrame.new(-1.3723352, -0.807074904, 0.18802847, 0.421707034, 0.269433796, -0.86577642, -0.0616578013, 0.961141348, 0.269078881, 0.904633582, -0.0600904524, 0.421931624), Elapsed)
+				Lerp(joints.leftA, CFrame.new(0.799502015, -0.498888016, -0.602398932, -0.349088877, -0.860235214, -0.371661931, -0.860976398, 0.137856722, 0.489605904, -0.36994046, 0.490908116, -0.78876698), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.556520283, -0.633857369, -1.91756952, -0.700567424, 0.646185517, -0.302736849, 0.0973643288, 0.506838739, 0.856524706, 0.706912637, 0.570577502, -0.417990178), Elapsed)
+				Lerp(tool, CFrame.new(-0.0618918538, 0.441204369, -0.0125733092, 0.0169215556, -0.560685337, -0.827856123, 0.150659055, 0.819951117, -0.552251935, 0.988440931, -0.115379065, 0.0983471647), Elapsed)
+				Lerp(joints.rightL, CFrame.new(1.31119847, -0.221879482, -0.613886952, 0.489249766, -0.0197145548, 0.871920824, 0.503061712, 0.82304728, -0.263666809, -0.712433696, 0.56762743, 0.412595451), Elapsed)
+			end  
+			return
+		end
+
+		if swinging then
+			swap({
+				rightA = true,
+				neck = M1combo == 1 and true or (Frame > 0.7600000271797187 and "quickDisable" or true),
+				root = true,
+				leftA = M1combo == 1 and true or (Frame > 0.7600000271797187 and "quickDisable" or true)
+			})
+
+			if M1combo == 2 then 
+				Frame = (Frame + delta / 1.66) -- 1.66
+
+				if Frame >= 0.345 and Frame <= 0.47 then
+					if not didSwing then swing:Resume() end
+
+					didSwing = true
+					trail.Enabled = true
+					areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -5.25), Vector3.new(6, 8, 10.5), damage, hits, onM1Hit, nil, {
+						stun = true,
+						push = 40,
+						Y = 10,
+						angular = true
+					})
+				end
+
+				if not didSwing and Frame >= 0.47 then
+					swing:Resume()
+
+					didSwing = true
+					trail.Enabled = true
+					areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -5.25), Vector3.new(6, 8, 10.5), damage, hits, onM1Hit, nil, {
+						stun = true,
+						push = 40,
+						Y = 10,
+						angular = true
+					})
+				end
+
+				if Frame > 0.47 then
+					trail.Enabled = false 
+				end
+
+				if Frame >= 1 then
+					for k, v in next, lerpClock do 
+						v.T:Cancel()
+					end
+					lerpClock = {}
+					trail.Enabled = false
+					M1combo = 0
+					swinging = false
+					swap({
+						neck = false,
+						root = false,
+						leftA = false
+					})
+
+					return
+				end
+
+				if Frame < 0.01000000075995924 then -- Time Frame: 0.01666666753590107
+					local Elapsed = 1.6666666269302368 * (0.01000000075995924 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.765930235, 0.0251507759, -0.665022552, 0.67852217, 0.278907329, 0.679571748, 0.576077521, 0.371975243, -0.727852523, -0.455787301, 0.885350108, 0.0917213261), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.70692122, -0.707292318, 0, 0, 0, 1, -0.707292318, 0.70692122, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(0, 0, 0, -0.614750385, 0.775098681, -0.14595826, 0.179546654, 0.317724317, 0.931028545, 0.768013597, 0.546143949, -0.334487557), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 2.87246653e-08, -0.657143712, -0.753765345, -3.29481296e-08, 0.753765345, -0.657143712, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.813892961, 0.267510712, 0.153532684, 0.390237778, 0.688536763, -0.611254036, 0.0227406919, 0.656480849, 0.753999829, 0.920433283, -0.308139682, 0.240525901), Elapsed)
+				elseif Frame < 0.02000000151991848 then -- Time Frame: 0.03333333507180214
+					local Elapsed = 1.6666666269302368 * (0.02000000151991848 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.762549043, 0.0333071351, -0.670527399, 0.667665422, 0.288159728, 0.686430633, 0.58999294, 0.357509494, -0.723944426, -0.454016984, 0.888341844, 0.0686846375), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706927419, -0.70728606, 0, 0, 0, 1, -0.70728606, 0.706927419, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-2.84984708e-07, 8.38190317e-09, 0.0273609366, -0.618473053, 0.773787379, -0.136909127, 0.160326391, 0.29481858, 0.942007124, 0.769276619, 0.560655832, -0.306395888), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.00374904647, -0.66968888, -0.742632389, 0.00716808857, 0.742636442, -0.669656456, 0.999967277, -0.00281268219, 0.00758456765), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.824840426, 0.281186581, 0.144501343, 0.379059732, 0.663678944, -0.644859791, 0.0257346928, 0.689035237, 0.72427088, 0.925014317, -0.291137159, 0.244105935), Elapsed)
+				elseif Frame < 0.0300000011622906 then -- Time Frame: 0.05000000074505806
+					local Elapsed = 1.6666666269302368 * (0.0300000011622906 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.752536416, 0.0574631691, -0.686830521, 0.635050535, 0.316435993, 0.704683661, 0.630446315, 0.314828038, -0.709521472, -0.446372271, 0.894847274, 0.000435769558), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706933618, -0.707279921, 0, 0, 0, 1, -0.707279921, 0.706933618, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.68106771e-07, 1.21071935e-08, 0.0546468906, -0.622334003, 0.772216976, -0.12798968, 0.141157538, 0.271549881, 0.952016413, 0.769918859, 0.574405432, -0.277998984), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.014138015, -0.705781758, -0.708288193, 0.0287472736, 0.708353162, -0.705272615, 0.999486744, -0.0103902007, 0.030304011), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.835787892, 0.294862419, 0.135470003, 0.367717534, 0.63729775, -0.677226365, 0.028192915, 0.720274627, 0.69311595, 0.929510117, -0.273963839, 0.246890336), Elapsed)
+				elseif Frame < 0.04000000303983696 then -- Time Frame: 0.06666667014360428
+					local Elapsed = 1.6666666269302368 * (0.04000000303983696 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.736276329, 0.0966902673, -0.713304758, 0.580986083, 0.364822, 0.727571368, 0.693278313, 0.24649924, -0.677202702, -0.426404178, 0.897854805, -0.109710455), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706939816, -0.707273662, 0, 0, 0, 1, -0.707273662, 0.706939816, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-8.38190317e-07, 2.32830644e-08, 0.0817830414, -0.626316905, 0.770396531, -0.119232364, 0.122112639, 0.248011366, 0.961030126, 0.769945204, 0.587349653, -0.249408856), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0286702346, -0.760788739, -0.648366094, 0.0647669509, 0.648683548, -0.758297384, 0.997488439, -0.0202521384, 0.0678718761), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.846735358, 0.308538258, 0.126438677, 0.35623461, 0.609447777, -0.708286881, 0.0301102772, 0.750134349, 0.660599649, 0.933911324, -0.256655186, 0.248873174), Elapsed)
+				elseif Frame < 0.050000002682209076 then -- Time Frame: 0.0833333358168602
+					local Elapsed = 1.6666666269302368 * (0.050000002682209076 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.714394331, 0.149481386, -0.748933375, 0.50725913, 0.433693647, 0.744713366, 0.770891428, 0.157947481, -0.617073059, -0.385246277, 0.887109041, -0.254210353), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706945956, -0.707267582, 0, 0, 0, 1, -0.707267582, 0.706945956, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-1.11758709e-06, 3.35276127e-08, 0.108695045, -0.630403757, 0.768338263, -0.11066781, 0.103262976, 0.224299923, 0.969033659, 0.76936847, 0.599454641, -0.220740423), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0434838198, -0.827097416, -0.56037426, 0.114698336, 0.561329007, -0.819606185, 0.992448211, -0.0286344085, 0.119275406), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.857682765, 0.322214127, 0.117407337, 0.344635069, 0.580187142, -0.73797667, 0.0314828083, 0.778552294, 0.626789629, 0.938208699, -0.239247262, 0.250050485), Elapsed)
+				elseif Frame < 0.0600000023245812 then -- Time Frame: 0.10000000149011612
+					local Elapsed = 1.6666666269302368 * (0.0600000023245812 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.68773061, 0.213807046, -0.792347312, 0.418413103, 0.521096647, 0.743901134, 0.852107167, 0.0582965016, -0.520110667, -0.314394653, 0.851504564, -0.419638097), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706952155, -0.707261324, 0, 0, 0, 1, -0.707261324, 0.706952155, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-1.38580799e-06, 3.91155481e-08, 0.135309115, -0.634575486, 0.766057253, -0.102324627, 0.084678106, 0.200515032, 0.97602427, 0.768208027, 0.610696435, -0.192110211), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0539039969, -0.89466387, -0.443475962, 0.176831096, 0.445654988, -0.877566159, 0.982764006, -0.0311160255, 0.182226986), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.86863023, 0.335889965, 0.108375996, 0.332942873, 0.549576521, -0.7662341, 0.0323076621, 0.805469394, 0.591756105, 0.942393363, -0.221776187, 0.250419766), Elapsed)
+				elseif Frame < 0.07000000196695333 then -- Time Frame: 0.11666666716337205
+					local Elapsed = 1.6666666269302368 * (0.07000000196695333 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.657310426, 0.287196159, -0.841877341, 0.32239148, 0.621519864, 0.713986516, 0.923228323, -0.0398539901, -0.38217932, -0.209076822, 0.782383978, -0.586653352), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706958294, -0.707255185, 0, 0, 0, 1, -0.707255185, 0.706958294, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-1.67638063e-06, 4.65661287e-08, 0.161552325, -0.638811767, 0.763570786, -0.0942290723, 0.0664249808, 0.176757649, 0.982010424, 0.766490221, 0.62106061, -0.16363503), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.055303622, -0.952280641, -0.300171793, 0.247837827, 0.304315686, -0.919765353, 0.967221797, -0.0235275794, 0.252840936), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.879577696, 0.349565804, 0.0993446559, 0.321182162, 0.517679155, -0.793000817, 0.0325831175, 0.830830157, 0.555571377, 0.94645673, -0.204278037, 0.249980241), Elapsed)
+				elseif Frame < 0.08000000607967392 then -- Time Frame: 0.13333334028720856
+					local Elapsed = 1.6666666269302368 * (0.08000000607967392 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.624302864, 0.366827786, -0.895620584, 0.229857862, 0.725863457, 0.648295879, 0.970624089, -0.122317374, -0.207189053, -0.071093142, 0.676875591, -0.73265624), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706964493, -0.707248986, 0, 0, 0, 1, -0.707248986, 0.706964493, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-1.93715096e-06, 5.21540642e-08, 0.187352702, -0.643090963, 0.760899544, -0.0864050016, 0.0485676453, 0.153129503, 0.987011909, 0.764248133, 0.630541921, -0.135431305), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0441510081, -0.989560544, -0.137188613, 0.322812527, 0.144087151, -0.935430944, 0.945432544, -0.00298600248, 0.325804114), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.890525162, 0.363241673, 0.0903133154, 0.309377313, 0.484561175, -0.818221271, 0.0323086232, 0.854581892, 0.518310606, 0.950390339, -0.18678914, 0.248732746), Elapsed)
+				elseif Frame < 0.09000000572204603 then -- Time Frame: 0.15000000596046448
+					local Elapsed = 1.6666666269302368 * (0.09000000572204603 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.589975595, 0.449641883, -0.951512098, 0.152036682, 0.823008776, 0.547303677, 0.98424685, -0.176626146, -0.00781425834, 0.0902369618, 0.539870083, -0.836897612), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706970692, -0.707242906, 0, 0, 0, 1, -0.707242906, 0.706970692, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-2.1904707e-06, 6.14672899e-08, 0.2126396, -0.647391319, 0.758065581, -0.0788735375, 0.0311664324, 0.129731804, 0.991059184, 0.761520267, 0.639144897, -0.107613444), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.018961234, -0.999209166, 0.0349519029, 0.395914257, -0.0245972406, -0.917957604, 0.918092072, 0.0312432759, 0.395134866), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.901472628, 0.376917511, 0.0812819824, 0.297552943, 0.450291574, -0.841843069, 0.0314847082, 0.876675248, 0.480051279, 0.954186022, -0.169345871, 0.246680006), Elapsed)
+				elseif Frame < 0.10000000536441815 then -- Time Frame: 0.1666666716337204
+					local Elapsed = 1.6666666269302368 * (0.10000000536441815 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.533171535, 0.468864441, -0.951905668, 0.146956444, 0.828444123, 0.54044807, 0.967846334, -0.233199418, 0.0942947567, 0.20415014, 0.509213507, -0.836076736), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706976891, -0.707236707, 0, 0, 0, 1, -0.707236707, 0.706976891, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-2.44379044e-06, 6.89178705e-08, 0.237343669, -0.651690364, 0.755093157, -0.0716530681, 0.0142777245, 0.106664486, 0.9941926, 0.75835079, 0.646882653, -0.0802932307), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0175787937, -0.999373198, 0.0307254791, 0.353967696, -0.0225196928, -0.934986472, 0.935092449, 0.0273117535, 0.353349984), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.912420034, 0.39059338, 0.0722506419, 0.285733521, 0.414941192, -0.863817215, 0.0301131532, 0.897064388, 0.44087255, 0.957835853, -0.151984334, 0.24382621), Elapsed)
+				elseif Frame < 0.11000000500679027 then -- Time Frame: 0.18333333730697632
+					local Elapsed = 1.6666666269302368 * (0.11000000500679027 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.476367474, 0.488087028, -0.952299237, 0.142909139, 0.833961427, 0.532996476, 0.938142657, -0.285741329, 0.195551097, 0.315381229, 0.472080708, -0.823209882), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.70698297, -0.707230568, 0, 0, 0, 1, -0.707230568, 0.70698297, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-2.69711018e-06, 7.63684511e-08, 0.261397213, -0.655965805, 0.752007484, -0.0647591799, -0.00204649195, 0.0840252489, 0.996461511, 0.754787922, 0.653777242, -0.0535787195), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0160064083, -0.99951905, 0.0265655518, 0.311300904, -0.0202667583, -0.950095356, 0.950176597, 0.0234774761, 0.310826719), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.9233675, 0.404269218, 0.0632193014, 0.273943543, 0.378583282, -0.884098232, 0.0281967185, 0.915707231, 0.400855631, 0.961332381, -0.134740487, 0.240177274), Elapsed)
+				elseif Frame < 0.1200000046491624 then -- Time Frame: 0.20000000298023224
+					local Elapsed = 1.6666666269302368 * (0.1200000046491624 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.419563413, 0.507309616, -0.952692747, 0.139950931, 0.839484096, 0.525052667, 0.895550787, -0.333518207, 0.294541627, 0.422377706, 0.428990066, -0.798476696), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706989288, -0.707224309, 0, 0, 0, 1, -0.707224309, 0.706989288, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-2.93552876e-06, 8.28877091e-08, 0.28473413, -0.660194993, 0.748835623, -0.058204677, -0.017758783, 0.0619088784, 0.997923791, 0.750884235, 0.659857929, -0.0275735185), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0142472824, -0.99964571, 0.022480309, 0.268001795, -0.0178422816, -0.96325314, 0.963313043, 0.019748522, 0.267652661), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.934314966, 0.417945057, 0.0541879609, 0.262207568, 0.341293454, -0.902643919, 0.02573945, 0.932564855, 0.360083699, 0.964668155, -0.117650211, 0.235740855), Elapsed)
+				elseif Frame < 0.13000000429153452 then -- Time Frame: 0.21666666865348816
+					local Elapsed = 1.6666666269302368 * (0.13000000429153452 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.362759411, 0.526532173, -0.953086317, 0.138123244, 0.844934464, 0.516728044, 0.840664864, -0.375862956, 0.389884382, 0.523645639, 0.380543023, -0.762222052), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.706995428, -0.70721817, 0, 0, 0, 1, -0.70721817, 0.706995428, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-3.15904617e-06, 8.84756446e-08, 0.307290852, -0.664355159, 0.745606005, -0.0519996956, -0.0328164995, 0.0404065773, 0.998644292, 0.746696293, 0.665161014, -0.00237614661), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0123050204, -0.999753535, 0.0184785724, 0.224159867, -0.0152516263, -0.974433005, 0.974474728, 0.0161325913, 0.223916948), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.945262432, 0.431620896, 0.0451566279, 0.250549644, 0.303148806, -0.919415951, 0.0227463953, 0.94760251, 0.318641067, 0.967836499, -0.100748807, 0.230525926), Elapsed)
+				elseif Frame < 0.14000000393390666 then -- Time Frame: 0.2333333343267441
+					local Elapsed = 1.6666666269302368 * (0.14000000393390666 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.30595535, 0.54575479, -0.953479886, 0.137451708, 0.850237012, 0.508138061, 0.774251223, -0.412185371, 0.480248839, 0.61777246, 0.327415586, -0.714952409), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707001626, -0.707211971, 0, 0, 0, 1, -0.707211971, 0.707001626, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-3.39746475e-06, 9.59262252e-08, 0.329005152, -0.668425083, 0.742346227, -0.0461515374, -0.0471818484, 0.0196050424, 0.998693943, 0.742281497, 0.66972959, 0.0219207685), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.010183691, -0.999842048, 0.0145683289, 0.179865479, -0.0124998614, -0.983611822, 0.983638465, 0.0126371291, 0.179709777), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.956209898, 0.445296764, 0.0361252874, 0.238994271, 0.264228702, -0.934379458, 0.0192237906, 0.960788846, 0.276613891, 0.970830679, -0.0840714425, 0.224543542), Elapsed)
+				elseif Frame < 0.15000000357627877 then -- Time Frame: 0.25
+					local Elapsed = 1.6666666269302368 * (0.15000000357627877 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.249151289, 0.564977348, -0.953873456, 0.137945503, 0.855317175, 0.499403358, 0.697236538, -0.441977322, 0.564373553, 0.703443348, 0.270349532, -0.657327056), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707007825, -0.707205713, 0, 0, 0, 1, -0.707205713, 0.707007825, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-3.59117985e-06, 1.03536877e-07, 0.349817693, -0.672382891, 0.739085674, -0.0406651795, -0.0608218685, -0.000413615257, 0.998148561, 0.737700462, 0.673611343, 0.0452306792), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.00788760837, -0.999911129, 0.0107575655, 0.135209978, -0.00959264673, -0.990770638, 0.990785599, 0.00926932599, 0.135122299), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.967157364, 0.458972603, 0.0270939469, 0.227565259, 0.224613637, -0.947503448, 0.0151789226, 0.972096622, 0.234089226, 0.973644555, -0.0676526576, 0.217806041), Elapsed)
+				elseif Frame < 0.16000001215934784 then -- Time Frame: 0.2666666805744171
+					local Elapsed = 1.6666666269302368 * (0.16000001215934784 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.192347288, 0.584199905, -0.954266965, 0.139597803, 0.860104442, 0.490645379, 0.610696077, -0.464823961, 0.641084433, 0.779463291, 0.210141286, -0.590150714), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707014024, -0.707199514, 0, 0, 0, 1, -0.707199514, 0.707014024, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-3.82959843e-06, 1.01514161e-07, 0.369671464, -0.676208019, 0.735852897, -0.0355431661, -0.0737082809, -0.0195724964, 0.997087777, 0.733014286, 0.676858544, 0.0674735233), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.0054215258, -0.999960482, 0.0070540905, 0.0902853906, -0.0065359436, -0.995894492, 0.995901167, 0.0060361498, 0.0902463794), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.97810477, 0.472648442, 0.0180626214, 0.216286361, 0.184385911, -0.958760679, 0.0106201991, 0.981502354, 0.191155329, 0.976272225, -0.0515265055, 0.210327357), Elapsed)
+				elseif Frame < 0.17000000286102301 then -- Time Frame: 0.28333333134651184
+					local Elapsed = 1.6666666269302368 * (0.17000000286102301 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.135543227, 0.603422523, -0.954660535, 0.142385557, 0.864531755, 0.481986642, 0.515837491, -0.480405748, 0.70931077, 0.844770849, 0.147631168, -0.514360785), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707020164, -0.707193375, 0, 0, 0, 1, -0.707193375, 0.707020164, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-3.9935112e-06, 1.17346644e-07, 0.388511837, -0.679881096, 0.73267591, -0.0307859257, -0.0858173072, -0.0378001966, 0.995593548, 0.728283644, 0.679527164, 0.0885759145), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.00279053021, -0.999990165, 0.00346589088, 0.0451844037, -0.00333624892, -0.998973191, 0.998974741, 0.00294426177, 0.0451746508), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.989052236, 0.48632431, 0.00903128088, 0.205180883, 0.143628791, -0.968127847, 0.00555705372, 0.988986492, 0.147901073, 0.978708267, -0.0357264057, 0.202122986), Elapsed)
+				elseif Frame < 0.18000001144409206 then -- Time Frame: 0.30000001192092896
+					local Elapsed = 1.6666666269302368 * (0.18000001144409206 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.0787391663, 0.62264508, -0.955054104, 0.146269917, 0.868537843, 0.473547637, 0.413985103, -0.488506228, 0.768100917, 0.898455739, 0.0836916268, -0.431015372), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707026362, -0.707187235, 0, 0, 0, 1, -0.707187235, 0.707026362, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-4.1872263e-06, 1.17346644e-07, 0.406287491, -0.683383226, 0.729582727, -0.0263920948, -0.0971295387, -0.0550308898, 0.993749201, 0.72356981, 0.681674957, 0.108471207), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 4.37113883e-08, -1, 4.37113883e-08, 3.82137093e-15, -4.37113883e-08, -1, 0.99999994, 4.37113847e-08, 1.91068525e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426924, -0.97558552, 0, 0.994533658, 0.104416288, 0.980947733, -0.0202851463, 0.193209901), Elapsed)
+				elseif Frame < 0.19000000214576726 then -- Time Frame: 0.3166666626930237
+					local Elapsed = 1.6666666269302368 * (0.19000000214576726 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.27302289, 0.814654708, -0.924828529, 0.118540153, 0.836387813, 0.535167098, 0.320883512, -0.54231596, 0.776484072, 0.939671397, 0.079681769, -0.332669199), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707032561, -0.707181036, 0, 0, 0, 1, -0.707181036, 0.707032561, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-4.36604023e-06, 1.17346644e-07, 0.422949612, -0.686696768, 0.72660017, -0.0223585926, -0.107629389, -0.071204409, 0.991637945, 0.718932271, 0.683361053, 0.127099365), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 4.3392685e-08, -0.992708921, -0.120536685, -5.26882404e-09, 0.120536685, -0.992708921, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426931, -0.97558558, -9.31322575e-10, 0.994533658, 0.104416296, 0.980947733, -0.0202851482, 0.193209916), Elapsed)
+				elseif Frame < 0.2000000107288363 then -- Time Frame: 0.3333333432674408
+					local Elapsed = 1.6666666269302368 * (0.2000000107288363 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.467306614, 1.0066644, -0.894602954, 0.0838557258, 0.801770806, 0.591719389, 0.226104945, -0.593631983, 0.772319674, 0.970486879, 0.069027245, -0.231063783), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.70703876, -0.707174778, 0, 0, 0, 1, -0.707174778, 0.70703876, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-4.529953e-06, 1.28522515e-07, 0.438452184, -0.689805627, 0.723753572, -0.0186811052, -0.117304862, -0.0862663165, 0.989342034, 0.714428306, 0.684645057, 0.14440681), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 4.24412185e-08, -0.970941901, -0.239315629, -1.04608162e-08, 0.239315629, -0.970941901, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271877, 0.102426931, -0.97558552, -9.31322575e-10, 0.994533658, 0.104416296, 0.980947673, -0.0202851482, 0.193209931), Elapsed)
+				elseif Frame < 0.2100000014305115 then -- Time Frame: 0.3499999940395355
+					local Elapsed = 1.6666666269302368 * (0.2100000014305115 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.661590338, 1.19867408, -0.86437732, 0.0427129567, 0.765182376, 0.642395258, 0.13100557, -0.641720116, 0.755667329, 0.990461349, 0.0518805683, -0.127652898), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707044959, -0.707168639, 0, 0, 0, 1, -0.707168639, 0.707044959, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-4.66406345e-06, 1.35973096e-07, 0.452753186, -0.692694545, 0.721067667, -0.0153541975, -0.12614724, -0.100167863, 0.986941397, 0.710113525, 0.685585797, 0.160346419), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 4.08708551e-08, -0.935016215, -0.3546049, -1.55002713e-08, 0.3546049, -0.935016215, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426931, -0.97558558, -9.31322575e-10, 0.994533658, 0.104416296, 0.980947733, -0.0202851482, 0.193209916), Elapsed)
+				elseif Frame < 0.22000001001358055 then -- Time Frame: 0.36666667461395264
+					local Elapsed = 1.6666666269302368 * (0.22000001001358055 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.855874062, 1.39068365, -0.834151745, -0.0042993864, 0.727145612, 0.686469793, 0.0369462222, -0.685891688, 0.726764858, 0.999307811, 0.0284871086, -0.0239163712), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707051158, -0.70716244, 0, 0, 0, 1, -0.70716244, 0.707051158, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-4.81307507e-06, 1.41561031e-07, 0.4658131, -0.695349634, 0.718565106, -0.0123717636, -0.134150416, -0.112865597, 0.984512568, 0.706040025, 0.686240137, 0.174876869), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 3.87045169e-08, -0.885456145, -0.464723051, -2.03136885e-08, 0.464723051, -0.885456145, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271892, 0.102426939, -0.97558552, -9.31322575e-10, 0.994533658, 0.104416303, 0.980947673, -0.0202851482, 0.193209946), Elapsed)
+				elseif Frame < 0.23000000071525575 then -- Time Frame: 0.38333332538604736
+					local Elapsed = 1.6666666269302368 * (0.23000000071525575 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.05015779, 1.58269334, -0.80392617, -0.0565084517, 0.688205361, 0.723311901, -0.0547271147, -0.725515723, 0.686026752, 0.996901572, -0.00081834197, 0.0786614716), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707057297, -0.707156301, 0, 0, 0, 1, -0.707156301, 0.707057297, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-4.88758087e-06, 1.41561031e-07, 0.477596343, -0.697758436, 0.716267109, -0.00972720236, -0.141310662, -0.124321446, 0.982128024, 0.70225668, 0.686662674, 0.187962517), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 3.59737662e-08, -0.822983861, -0.568064749, -2.48308965e-08, 0.568064749, -0.822983861, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271848, 0.102426924, -0.97558558, 0, 0.994533658, 0.104416288, 0.980947733, -0.0202851463, 0.193209901), Elapsed)
+				elseif Frame < 0.2400000092983248 then -- Time Frame: 0.4000000059604645
+					local Elapsed = 1.6666666269302368 * (0.2400000092983248 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.04048026, 1.51922274, -0.591673374, -0.123380855, 0.626883745, 0.769281507, -0.160903275, -0.777584314, 0.607843041, 0.979228139, -0.048783727, 0.196806625), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707063496, -0.707150042, 0, 0, 0, 1, -0.707150042, 0.707063496, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.00679016e-06, 1.56462193e-07, 0.488070488, -0.699909985, 0.714192629, -0.00741375238, -0.147626013, -0.134502262, 0.979854941, 0.698807955, 0.686904728, 0.199572891), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 3.27184537e-08, -0.748510957, -0.663122535, -2.89860047e-08, 0.663122535, -0.748510957, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271877, 0.102426931, -0.97558552, -1.86264515e-09, 0.994533658, 0.104416296, 0.980947673, -0.0202851482, 0.193209931), Elapsed)
+				elseif Frame < 0.25 then -- Time Frame: 0.4166666567325592
+					local Elapsed = 1.6666666269302368 * (0.25 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.03080285, 1.45575202, -0.379420578, -0.197254628, 0.564751863, 0.801340103, -0.25825724, -0.818462431, 0.513247252, 0.94572413, -0.105711512, 0.307296723), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707069695, -0.707143843, 0, 0, 0, 1, -0.707143843, 0.707069695, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.12599945e-06, 1.41561031e-07, 0.497207016, -0.701794088, 0.71235925, -0.00542472303, -0.15309611, -0.143379807, 0.977754474, 0.69573468, 0.687012851, 0.209682524), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 2.89860154e-08, -0.663122714, -0.748510718, -3.27184431e-08, 0.748510718, -0.663122714, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426931, -0.97558558, -9.31322575e-10, 0.994533658, 0.104416296, 0.980947733, -0.0202851482, 0.193209916), Elapsed)
+				elseif Frame < 0.26000000858306904 then -- Time Frame: 0.4333333373069763
+					local Elapsed = 1.6666666269302368 * (0.26000000858306904 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.02112532, 1.39228129, -0.167167783, -0.276393265, 0.503270388, 0.818734229, -0.344500422, -0.847189307, 0.404462844, 0.897177041, -0.170263514, 0.407534212), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707075834, -0.707137704, 0, 0, 0, 1, -0.707137704, 0.707075834, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.23030758e-06, 1.41561031e-07, 0.504980564, -0.703402638, 0.710781753, -0.00375383347, -0.157721251, -0.150929958, 0.975881219, 0.693072021, 0.687029481, 0.218269914), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 2.48309e-08, -0.568064749, -0.822983861, -3.59737662e-08, 0.822983861, -0.568064749, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426931, -0.97558558, -9.31322575e-10, 0.994533658, 0.104416296, 0.980947733, -0.0202851482, 0.193209916), Elapsed)
+				elseif Frame < 0.2699999992847442 then -- Time Frame: 0.449999988079071
+					local Elapsed = 1.6666666269302368 * (0.2699999992847442 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.01144779, 1.32881069, 0.0450849831, -0.358936429, 0.443884373, 0.821054876, -0.41760546, -0.863089204, 0.284046799, 0.834727645, -0.240922272, 0.495162755), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707082033, -0.707131505, 0, 0, 0, 1, -0.707131505, 0.707082033, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.2601099e-06, 1.52736902e-07, 0.511370003, -0.704728484, 0.709473073, -0.00239531696, -0.161502644, -0.157133251, 0.974282324, 0.690850675, 0.686991394, 0.225318044), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 2.03136974e-08, -0.46472317, -0.885456026, -3.87045134e-08, 0.885456026, -0.46472317, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426931, -0.97558558, -9.31322575e-10, 0.994533658, 0.104416296, 0.980947733, -0.0202851482, 0.193209916), Elapsed)
+				elseif Frame < 0.2800000078678133 then -- Time Frame: 0.4666666686534882
+					local Elapsed = 1.6666666269302368 * (0.2800000078678133 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.833996892, 1.23537338, 0.200897574, -0.484574497, 0.336981356, 0.807236791, -0.504315853, -0.861639142, 0.0569568723, 0.714740276, -0.379502445, 0.587473214), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707088232, -0.707125366, 0, 0, 0, 1, -0.707125366, 0.707088232, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.33461571e-06, 1.60187483e-07, 0.51635778, -0.705765665, 0.708444118, -0.00134418905, -0.16444169, -0.161973834, 0.972997129, 0.689096332, 0.686928988, 0.230813324), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 1.55002731e-08, -0.35460487, -0.935016274, -4.08708587e-08, 0.935016274, -0.35460487, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426931, -0.97558558, -9.31322575e-10, 0.994533658, 0.104416296, 0.980947733, -0.0202851482, 0.193209916), Elapsed)
+				elseif Frame < 0.2899999985694885 then -- Time Frame: 0.4833333194255829
+					local Elapsed = 1.6666666269302368 * (0.2899999985694885 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.683561325, 1.15616095, 0.332989335, -0.591546416, 0.256739318, 0.764302194, -0.543337524, -0.827311397, -0.142621562, 0.595699489, -0.499641359, 0.628888965), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707094431, -0.707119167, 0, 0, 0, 1, -0.707119167, 0.707094431, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.30481339e-06, 1.37835741e-07, 0.519930482, -0.70650959, 0.707703173, -0.000596389174, -0.166539833, -0.165439785, 0.972056687, 0.687828958, 0.68686676, 0.234745562), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 1.04608224e-08, -0.239315674, -0.970941842, -4.2441215e-08, 0.970941842, -0.239315674, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271877, 0.102426931, -0.97558552, -1.86264515e-09, 0.994533658, 0.104416296, 0.980947673, -0.0202851482, 0.193209931), Elapsed)
+				elseif Frame < 0.30000000715255754 then -- Time Frame: 0.5
+					local Elapsed = 1.6666666269302368 * (0.30000000715255754 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.583043516, 1.10323262, 0.421249866, -0.660631299, 0.210436612, 0.720612764, -0.550715148, -0.788195252, -0.274702996, 0.510176063, -0.578329742, 0.636596799), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.70710063, -0.707112968, 0, 0, 0, 1, -0.707112968, 0.70710063, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.36441803e-06, 1.56462193e-07, 0.522077739, -0.70695734, 0.707256198, -0.000148952007, -0.167798176, -0.167522684, 0.97148335, 0.687062621, 0.686822295, 0.237107679), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 5.26882848e-09, -0.1205367, -0.992708862, -4.33926814e-08, 0.992708862, -0.1205367, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426931, -0.97558558, -9.31322575e-10, 0.994533658, 0.104416296, 0.980947733, -0.0202851482, 0.193209916), Elapsed)
+				elseif Frame < 0.3099999978542327 then -- Time Frame: 0.5166666507720947
+					local Elapsed = 1.6666666269302368 * (0.3099999978542327 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.547746539, 1.08464599, 0.452242374, -0.684110343, 0.195791513, 0.702608407, -0.549697995, -0.771550119, -0.320222586, 0.479400724, -0.605289996, 0.635451555), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106769, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106769, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.39422035e-06, 1.52736902e-07, 0.522794306, -0.707106769, 0.707106769, 0, -0.16821754, -0.16821754, 0.971290767, 0.686806262, 0.686806262, 0.237895519), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 1.91068547e-15, 0, -1, -4.37113883e-08, 1, 0, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-0.999999702, 0.500000119, -5.96046448e-08, 0.194271863, 0.102426924, -0.97558552, 0, 0.994533658, 0.104416288, 0.980947733, -0.0202851463, 0.193209901), Elapsed)
+				elseif Frame < 0.3200000243186957 then -- Time Frame: 0.5333333611488342
+					local Elapsed = 1.6666666269302368 * (0.3200000243186957 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.547745466, 1.08464634, 0.45224151, -0.675017297, 0.223739147, 0.703059375, -0.56934011, -0.764033437, -0.303488195, 0.469258726, -0.605139732, 0.643119276), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.39422035e-06, -0.000620946288, 0.514452279, -0.706155896, 0.70805645, -0.000166475773, -0.165846258, -0.165172532, 0.972220659, 0.688359618, 0.686566949, 0.234066054), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 1.91068547e-15, 0, -1, -4.37113883e-08, 1, 0, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.0165354, 0.490413398, 0.00933085941, 0.188888669, 0.133619756, -0.972865283, 0.0223779827, 0.989856362, 0.140298277, 0.981743515, -0.0482715145, 0.183982521), Elapsed)
+				elseif Frame < 0.33000001502037085 then -- Time Frame: 0.550000011920929
+					local Elapsed = 1.6666666269302368 * (0.33000001502037085 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.547744274, 1.0846467, 0.452240646, -0.665278971, 0.251471996, 0.702969253, -0.588698804, -0.755774498, -0.286773264, 0.459170878, -0.604621351, 0.650842011), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106829, 0, 0, 0, 1, -0.707106829, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.42402267e-06, -0.00247741491, 0.489517748, -0.703308761, 0.710884213, -0.000695675611, -0.158719465, -0.156074092, 0.974909723, 0.692939401, 0.685773015, 0.222599432), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 1.91068547e-15, 0, -1, -4.37113883e-08, 1, 0, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.03307116, 0.480826646, 0.0186617784, 0.184204459, 0.164801165, -0.968973339, 0.0449263938, 0.983401, 0.17579563, 0.981860638, -0.0759148151, 0.17374292), Elapsed)
+				elseif Frame < 0.34000000572204603 then -- Time Frame: 0.5666666626930237
+					local Elapsed = 1.6666666269302368 * (0.34000000572204603 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.547743142, 1.08464694, 0.452239782, -0.654904246, 0.278966039, 0.702337861, -0.607757211, -0.746780872, -0.270092577, 0.449145913, -0.603735685, 0.658613443), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106829, 0, 0, 0, 1, -0.707106829, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.49852848e-06, -0.00554892048, 0.448263586, -0.698583484, 0.71552664, -0.00167484581, -0.146802515, -0.141034633, 0.979059875, 0.70030719, 0.684200883, 0.203565568), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 1.91068547e-15, 0, -1, -4.37113883e-08, 1, 0, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.04960692, 0.471239895, 0.0279926956, 0.180227861, 0.195913672, -0.963916898, 0.0676036477, 0.975179493, 0.210842907, 0.981298983, -0.103164062, 0.162510023), Elapsed)
+				elseif Frame < 0.3499999964237212 then -- Time Frame: 0.5833333134651184
+					local Elapsed = 1.6666666269302368 * (0.3499999964237212 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.547742009, 1.0846473, 0.452238917, -0.643901885, 0.306197137, 0.701165915, -0.62649858, -0.73706001, -0.253460646, 0.439192235, -0.602483213, 0.666426182), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106709, -0.707106888, 0, 0, 0, 1, -0.707106888, 0.707106709, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.58793545e-06, -0.00980183855, 0.39114216, -0.692013144, 0.721877635, -0.00324324518, -0.130051762, -0.120249681, 0.984188259, 0.710073531, 0.681492984, 0.177095816), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 1.91068547e-15, 0, -1, -4.37113883e-08, 1, 0, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.06614268, 0.461653143, 0.0373236164, 0.17696628, 0.226899967, -0.957705259, 0.090367943, 0.965206981, 0.245375589, 0.980059505, -0.129969046, 0.150304615), Elapsed)
+				elseif Frame < 0.3600000228881841 then -- Time Frame: 0.6000000238418579
+					local Elapsed = 1.6666666269302368 * (0.3600000228881841 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.631459355, 1.01822758, 0.368522584, -0.65070498, 0.293157369, 0.700458288, -0.571419239, -0.796548963, -0.197458059, 0.500063062, -0.528742313, 0.685834169), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.69224358e-06, -0.0151895303, 0.318779022, -0.683651209, 0.729787588, -0.00558275729, -0.108433731, -0.0940080434, 0.9896487, 0.721708536, 0.677179933, 0.143402293), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.00269702752, -0.113294296, -0.993557811, 0.00902811624, 0.993523657, -0.113265894, 0.999955595, -0.00866447389, 0.00370239513), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.08267844, 0.452066392, 0.0466545336, 0.174425647, 0.257702738, -0.950349927, 0.113177247, 0.95350188, 0.279329807, 0.978144467, -0.156280264, 0.137149081), Elapsed)
+				elseif Frame < 0.37000001358985934 then -- Time Frame: 0.6166666746139526
+					local Elapsed = 1.6666666269302368 * (0.37000001358985934 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.715176761, 0.951807678, 0.284806252, -0.656465828, 0.279607356, 0.700622857, -0.510583401, -0.848382473, -0.139827833, 0.555299222, -0.449518561, 0.699696958), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106709, -0.707106888, 0, 0, 0, 1, -0.707106888, 0.707106709, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.80400229e-06, -0.0216529891, 0.231967151, -0.673577785, 0.739062667, -0.00890533999, -0.0819498301, -0.0627034754, 0.994661987, 0.734559178, 0.670712113, 0.102801725), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.00435372302, -0.225148395, -0.974314749, 0.0183028914, 0.974178731, -0.225035176, 0.999822974, -0.0168530382, 0.00836217031), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.0992142, 0.44247964, 0.0559854507, 0.1726107, 0.288265377, -0.941864431, 0.135989487, 0.940085709, 0.312643081, 0.975557446, -0.182049215, 0.123067796), Elapsed)
+				elseif Frame < 0.3800000042915345 then -- Time Frame: 0.6333333253860474
+					local Elapsed = 1.6666666269302368 * (0.3800000042915345 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.798894107, 0.885387897, 0.201089919, -0.661128342, 0.265678793, 0.701658189, -0.444582522, -0.892056704, -0.081130147, 0.604364455, -0.365582407, 0.707879841), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-5.9530139e-06, -0.0291213989, 0.131657615, -0.661904752, 0.749467552, -0.0134374946, -0.0506638661, -0.0268447548, 0.998354912, 0.747873843, 0.661496699, 0.055739589), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.00494860718, -0.334112257, -0.942520261, 0.0277040452, 0.94221586, -0.333858877, 0.999603927, -0.0244594906, 0.0139189167), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.11574996, 0.432892919, 0.0653163716, 0.171524793, 0.318531364, -0.932264507, 0.158762679, 0.924983382, 0.345253915, 0.972303271, -0.207228407, 0.108086675), Elapsed)
+				elseif Frame < 0.3899999949932097 then -- Time Frame: 0.6499999761581421
+					local Elapsed = 1.6666666269302368 * (0.3899999949932097 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.882611513, 0.818968058, 0.117373586, -0.664646864, 0.251506865, 0.703554392, -0.374058008, -0.9271456, -0.0219356641, 0.646780372, -0.277749598, 0.710302711), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-6.13182783e-06, -0.0375129245, 0.0189493895, -0.648780704, 0.760728061, -0.0194025617, -0.0147289764, 0.0129388645, 0.999807775, 0.760832846, 0.648941875, 0.00281025842), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.00447396981, -0.438773483, -0.898586571, 0.037109714, 0.898049414, -0.438326448, 0.999301195, -0.031385228, 0.0203006063), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.13228571, 0.423306167, 0.0746472925, 0.171169892, 0.348444939, -0.921567678, 0.181454718, 0.908222556, 0.377102137, 0.968387842, -0.23177135, 0.0922333747), Elapsed)
+				elseif Frame < 0.4000000214576726 then -- Time Frame: 0.6666666865348816
+					local Elapsed = 1.6666666269302368 * (0.4000000214576726 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.966328859, 0.752548337, 0.0336572528, -0.666987658, 0.237229675, 0.706292748, -0.299695909, -0.953310013, 0.0371799543, 0.682136178, -0.186874494, 0.706942797), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106829, 0, 0, 0, 1, -0.707106829, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-6.31436706e-06, -0.0467356555, -0.104922608, -0.634394765, 0.772537529, -0.027001828, 0.025588572, 0.0558989197, 0.998108506, 0.77258569, 0.632503867, -0.0552301109), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.00293596671, -0.537775397, -0.843083024, 0.046397984, 0.842251897, -0.537083745, 0.998918712, -0.0375404954, 0.027424518), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.14882147, 0.413719416, 0.0839782059, 0.171546713, 0.377950996, -0.909793854, 0.204023898, 0.889834225, 0.408129126, 0.963818431, -0.255632877, 0.0755371004), Elapsed)
+				elseif Frame < 0.41000001215934784 then -- Time Frame: 0.6833333373069763
+					local Elapsed = 1.6666666269302368 * (0.41000001215934784 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.05004621, 0.686128497, -0.0500591099, -0.668128073, 0.222985819, 0.709847152, -0.22221911, -0.970294654, 0.0956421867, 0.710087538, -0.0938403979, 0.697832525), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106709, -0.707106829, 0, 0, 0, 1, -0.707106829, 0.707106709, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-6.51180744e-06, -0.0566885062, -0.238601148, -0.618975997, 0.784566164, -0.0363957584, 0.0698925406, 0.101178624, 0.992410183, 0.782293916, 0.611734271, -0.117462464), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.000354533608, -0.629834652, -0.776729226, 0.0554484539, 0.77554667, -0.62885046, 0.998461485, -0.0428454876, 0.0351983085), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.16535711, 0.404132664, 0.0933091268, 0.17265445, 0.406994969, -0.89696461, 0.226428375, 0.869852304, 0.438277453, 0.958603442, -0.278768808, 0.0580286793), Elapsed)
+				elseif Frame < 0.420000002861023 then -- Time Frame: 0.699999988079071
+					local Elapsed = 1.6666666269302368 * (0.420000002861023 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.07653046, 0.597751081, -0.0765429139, -0.687802017, -0.0604371242, 0.723378062, 0.156803414, -0.985370517, 0.0667655617, 0.708760262, 0.159349635, 0.68721658), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-6.69062138e-06, -0.0672624484, -0.380621731, -0.602790713, 0.796473205, -0.0476868227, 0.117649235, 0.147834063, 0.981989682, 0.789178193, 0.586323857, -0.182817459), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.00323686982, -0.713757575, -0.700385332, 0.0641437769, 0.698798418, -0.712436855, 0.997935414, -0.0472314246, 0.0435211845), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.18189287, 0.394545913, 0.102640048, 0.174491197, 0.435523391, -0.883103728, 0.248627067, 0.84831363, 0.467491686, 0.952752531, -0.301136672, 0.0397403613), Elapsed)
+				elseif Frame < 0.4299999935626982 then -- Time Frame: 0.7166666388511658
+					local Elapsed = 1.6666666269302368 * (0.4299999935626982 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.10301471, 0.509373605, -0.103026718, -0.60032934, -0.331039727, 0.728022933, 0.513519406, -0.85742116, 0.0335708559, 0.613108993, 0.394007504, 0.684730351), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-6.94394112e-06, -0.0783416629, -0.529428363, -0.586135268, 0.807920814, -0.0609054305, 0.168191403, 0.194865614, 0.966301739, 0.792563677, 0.556139827, -0.250102937), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.00779169146, -0.788456798, -0.615040779, 0.0723712593, 0.613001943, -0.786759853, 0.997347295, -0.0506414659, 0.0522852913), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.19842863, 0.384959161, 0.111970961, 0.177053452, 0.463483602, -0.86823678, 0.270578861, 0.825258076, 0.495717913, 0.946276486, -0.322695076, 0.0207059234), Elapsed)
+				elseif Frame < 0.4400000200271611 then -- Time Frame: 0.7333333492279053
+					local Elapsed = 1.6666666269302368 * (0.4400000200271611 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.12949896, 0.420996189, -0.129510522, -0.418386281, -0.549606442, 0.723108351, 0.796233952, -0.604988396, 0.000868350267, 0.43699491, 0.576126754, 0.690734088), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106829, 0, 0, 0, 1, -0.707106829, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-7.24196434e-06, -0.0898047015, -0.683390617, -0.569326162, 0.818591297, -0.0760003105, 0.220734209, 0.241258264, 0.945024252, 0.791924298, 0.521251202, -0.318045735), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.0132508799, -0.852963746, -0.521802127, 0.0800242499, 0.519269407, -0.850855768, 0.996704817, -0.0530314147, 0.0613769963), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.21496439, 0.37537241, 0.121301882, 0.180336595, 0.490824282, -0.852390945, 0.292243391, 0.800727785, 0.522904217, 0.939187169, -0.343404382, 0.000960409641), Elapsed)
+				elseif Frame < 0.45000001072883633 then -- Time Frame: 0.75
+					local Elapsed = 1.6666666269302368 * (0.45000001072883633 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.15598321, 0.332618743, -0.155994326, -0.168339819, -0.684462905, 0.709346414, 0.963976502, -0.264654517, -0.0266025662, 0.205940247, 0.67931509, 0.704357862), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-7.42077827e-06, -0.101526015, -0.840821505, -0.552685559, 0.828203082, -0.0928348824, 0.274403214, 0.286028296, 0.918090761, 0.786918998, 0.481941342, -0.38534531), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.0195436776, -0.906442165, -0.421877801, 0.087003544, 0.418815851, -0.903893709, 0.996016324, -0.0543702692, 0.0706784576), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.23150015, 0.365785658, 0.130632803, 0.184334427, 0.5174945, -0.835595787, 0.313580483, 0.774768531, 0.549000084, 0.931497812, -0.363226146, -0.0194596723), Elapsed)
+				elseif Frame < 0.4700000278949744 then -- Time Frame: 0.7833333611488342
+					local Elapsed = 1.6666666269302368 * (0.4700000278949744 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.18246746, 0.244241327, -0.182478115, 0.113573104, -0.71606499, 0.688731492, 0.992436767, 0.114259213, -0.0448607951, -0.0465708822, 0.688617826, 0.723627031), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106769, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106769, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-7.62939453e-06, -0.113377169, -0.999996543, -0.536527336, 0.836525738, -0.111189209, 0.328271627, 0.328271627, 0.885706127, 0.777416289, 0.438705266, -0.450734377), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.0265887603, -0.948197007, -0.316561997, 0.0932180136, 0.312942535, -0.945185304, 0.995290041, -0.0546411201, 0.0800692737), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.24803591, 0.356198907, 0.139963716, 0.189039797, 0.543445408, -0.817881823, 0.334551096, 0.747427344, 0.573957503, 0.923222065, -0.382123947, -0.040516898), Elapsed)
+				elseif Frame < 0.4900000092983248 then -- Time Frame: 0.8166666626930237
+					local Elapsed = 1.6666666269302368 * (0.4900000092983248 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.18366003, 0.247854024, -0.186282054, 0.0900916308, -0.701426625, 0.707024872, 0.994590759, 0.100216597, -0.0273111798, -0.0516988374, 0.70566088, 0.706661165), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106829, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106829, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-7.62939453e-06, -0.113377169, -0.999996543, -0.536527455, 0.836525679, -0.111189187, 0.328271598, 0.328271598, 0.885706246, 0.777416229, 0.438705444, -0.450734347), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.0265885014, -0.948198557, -0.316563487, 0.093218632, 0.312943757, -0.9451859, 0.995290577, -0.054640688, 0.0800690725), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.24803591, 0.356198907, 0.139963716, 0.189039722, 0.543445528, -0.817882001, 0.334551126, 0.747427702, 0.573957741, 0.923222363, -0.382124156, -0.040516749), Elapsed)
+				elseif Frame < 0.5 then -- Time Frame: 0.8333333134651184
+					local Elapsed = 1.6666666269302368 * (0.5 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.18542624, 0.249050111, -0.186148003, 0.117411099, -0.7296983, 0.673613429, 0.992968738, 0.0965698361, -0.0684645176, -0.0150922649, 0.676915765, 0.735906065), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106709, -0.707106829, 0, 0, 0, 1, -0.707106829, 0.707106709, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-7.62939453e-06, -0.113377169, -0.999996543, -0.536527395, 0.836525738, -0.111189194, 0.328271627, 0.328271627, 0.885706246, 0.777416289, 0.438705385, -0.450734377), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.0265885014, -0.948198617, -0.316563368, 0.0932186246, 0.312943637, -0.945185959, 0.995290577, -0.0546406806, 0.0800690725), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.24803591, 0.356198907, 0.139963716, 0.189039707, 0.543445468, -0.817882001, 0.334551096, 0.747427702, 0.573957682, 0.923222363, -0.382124126, -0.0405167714), Elapsed)
+				elseif Frame < 0.6000000143051151 then -- Time Frame: 1
+					local Elapsed = 1.6666666269302368 * (0.6000000143051151 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.18246746, 0.244241327, -0.182478115, 0.113573104, -0.71606499, 0.688731492, 0.992436767, 0.114259213, -0.0448607951, -0.0465708822, 0.688617826, 0.723627031), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106769, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106769, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-7.62939453e-06, -0.113377169, -0.999996543, -0.536527336, 0.836525738, -0.111189209, 0.328271627, 0.328271627, 0.885706127, 0.777416289, 0.438705266, -0.450734377), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.0265887603, -0.948197007, -0.316561997, 0.0932180136, 0.312942535, -0.945185304, 0.995290041, -0.0546411201, 0.0800692737), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.24803591, 0.356198907, 0.139963716, 0.189039797, 0.543445408, -0.817881823, 0.334551096, 0.747427344, 0.573957503, 0.923222065, -0.382123947, -0.040516898), Elapsed)
+				elseif Frame < 0.6400000486373913 then -- Time Frame: 1.0666667222976685
+					local Elapsed = 1.6666666269302368 * (0.6400000486373913 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.18246746, 0.244241327, -0.182478115, 0.113573104, -0.71606499, 0.688731492, 0.992436767, 0.114259213, -0.0448607951, -0.0465708822, 0.688617826, 0.723627031), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106769, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106769, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-7.62939453e-06, -0.113377169, -0.999996543, -0.536527336, 0.836525738, -0.111189209, 0.328271627, 0.328271627, 0.885706127, 0.777416289, 0.438705266, -0.450734377), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.0265887603, -0.948197007, -0.316561997, 0.0932180136, 0.312942535, -0.945185304, 0.995290041, -0.0546411201, 0.0800692737), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.24803591, 0.356198907, 0.139963716, 0.189039797, 0.543445408, -0.817881823, 0.334551096, 0.747427344, 0.573957503, 0.923222065, -0.382123947, -0.040516898), Elapsed)
+				elseif Frame < 0.7099999835491176 then -- Time Frame: 1.1833332777023315
+					local Elapsed = 1.6666666269302368 * (0.7099999835491176 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.1824615, 0.244238555, -0.182482317, 0.156738281, -0.705887735, 0.690763712, 0.984766245, 0.165005475, -0.0548309088, -0.0752754658, 0.688835263, 0.720998287), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.707106769, -0.707106769, 0, 0, 0, 1, -0.707106769, 0.707106769, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-1.01327896e-05, -0.11337699, -0.999996424, -0.536527336, 0.836525738, -0.111189209, 0.351964593, 0.34157455, 0.871462941, 0.766980648, 0.428429008, -0.477691531), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, -0.00797385816, -0.915493667, -0.402242154, 0.0949246064, 0.399745941, -0.911693811, 0.99545145, -0.0454521775, 0.08371564), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.24803591, 0.356198907, 0.139963716, 0.189039797, 0.543445408, -0.817881823, 0.334551096, 0.747427344, 0.573957503, 0.923222065, -0.382123947, -0.040516898), Elapsed)
+				elseif Frame < 0.7400000271797187 then -- Time Frame: 1.2333333492279053
+					local Elapsed = 1.6666666269302368 * (0.7400000271797187 - Frame)
+					Lerp(joints.rightA, CFrame.new(1.24597406, 0.0111478865, -0.387684524, -0.384149969, -0.418134898, 0.823159933, 0.732848048, -0.680382967, -0.00360585377, 0.561571777, 0.601865828, 0.567798257), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -0.866025388, -0.50000006, 0, 0, 0, 1, -0.50000006, 0.866025388, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(-6.75519277e-06, -0.0755846575, -0.666664243, -0.800855994, 0.598830879, -0.00559431314, 0.192403853, 0.266138285, 0.94453758, 0.567107141, 0.755362213, -0.328355819), Elapsed)
+					Lerp(tool, CFrame.new(0, 0, 0, 0.111781448, -0.724327326, 0.680329323, 0.0973823518, -0.673340738, -0.73288846, 0.988949537, 0.148176864, -0.00473235548), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1.16535723, 0.404132605, 0.0933091417, 0.10439039, 0.38494736, -0.91701591, 0.240515873, 0.88491261, 0.39885056, 0.965015411, -0.262193054, -0.000209577382), Elapsed)
+				elseif Frame < 0.8399999871253964 then -- Time Frame: 1.4333332777023315
+					local Elapsed = 1.6666666269302368 * (0.8399999871253964 - Frame)
+					Lerp(joints.rightA, CFrame.new(0.907146513, -0.25471437, 0.0245704055, -0.270272404, -0.387057096, 0.88155514, 0.932697415, -0.332369924, 0.140020952, 0.238806307, 0.860067964, 0.450837612), Elapsed)
+					Lerp(joints.neck, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+					Lerp(joints.root, CFrame.new(0, 0, 0, -0.994957983, -0.100292608, 0, 0.00533195585, -0.0528959408, 0.99858582, -0.100150779, 0.993550956, 0.0531639941), Elapsed)
+					Lerp(tool, CFrame.new(-0.253597915, -0.369975388, -0.0168035626, 0.0403703302, 0.681903303, -0.730327249, -0.0729321241, 0.730984688, 0.678485513, 0.996519387, 0.0258735977, 0.0792428702), Elapsed)
+					Lerp(joints.leftA, CFrame.new(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), Elapsed)
+				else
+					local Elapsed = 1.6666666269302368 * (1 - Frame)
+					Lerp(joints.rightA, originalC0.rightA * CFrame.new(-0.025, -0.755 + rad(2 * sin(i/50)), -0.093) * CFrame.Angles(math.rad(-11.02 + 4 * sin(i/50)), math.rad(-27.59 - 1.15 * sin(i/50)), math.rad(103.51 + 1.5 * sin(i/50))), Elapsed)
+					Lerp(joints.root, originalC0.root, Elapsed)
+					Lerp(tool, (originalGrip * CFrame.new(-0.04, 0.433 + .007 * sin(i/50), 0.03 - 0.03 * sin(i/50)) * CFrame.Angles(rad(-.48 - 2* sin(i/50)), rad(-3.373 - 1.166 * sin(i/50)), rad(42.69 + 0.34599 * sin(i / 50)))):Inverse(), Elapsed)
+					Lerp(joints.leftA, originalC0.leftA, Elapsed)
+				end  
+
+				return
+			end
+
+			Frame = (Frame + delta / 1.733)
+
+			if Frame >= 0.173 and Frame <= 0.4230769283672761 then
+				if not didSwing then swing:Resume() end
+
+				didSwing = true
+				trail.Enabled = true
+				areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -4.25), Vector3.new(9, 8, 8.5), damage, hits, onM1Hit, nil, {
+					stun = false,
+					push = 14,
+					Y = .5
+				})
+			end
+
+
+			if not didSwing and Frame >= 0.4230769283672761 then
+				swing:Resume()
+
+				didSwing = true
+				trail.Enabled = true
+				areaAttack(rootPart.CFrame * CFrame.new(0, -.5, -4.25), Vector3.new(9, 8, 8.5), damage, hits, onM1Hit, nil, {
+					stun = false,
+					push = 14,
+					Y = .5
+				})
+			end
+
+			if Frame > 0.4230769283672761 then
+				trail.Enabled = false 
+			end
+
+			if Frame >= 1 then
+				trail.Enabled = false
+				M1combo = 0
+				swinging = false
+				swap({
+					neck = false,
+					root = false,
+					leftA = false
+				})
+				for k, v in next, lerpClock do 
+					v.T:Cancel()
+				end
+				lerpClock = {}
+
+				return
+			end
+
+			if Frame < 0.04807692406886427 then -- Time Frame: 0.0833333358168602
+				local Elapsed = 1.7333333492279053 * (0.04807692406886427 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.907146573, -0.25471431, 0.0245703608, -0.270272404, -0.387057096, 0.88155514, 0.932697415, -0.332369924, 0.140020952, 0.238806307, 0.860067964, 0.450837612), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), Elapsed)
+				Lerp(tool, CFrame.new(-0.253597915, -0.369975299, -0.0168035738, 0.0403703302, 0.681903303, -0.730327249, -0.0729321241, 0.730984688, 0.678485513, 0.996519387, 0.0258735977, 0.0792428702), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), Elapsed)
+			elseif Frame < 0.09615384813772854 then -- Time Frame: 0.1666666716337204
+				local Elapsed = 1.7333333492279053 * (0.09615384813772854 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.940386176, -0.119322658, 0.102562651, -0.231080532, -0.244448662, 0.941725373, 0.732983708, -0.680238247, 0.003286466, 0.63979423, 0.691028833, 0.336366713), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.32830644e-10, 1, 4.65661287e-10, -0.721592069, 0.692277908, -0.00750058889, 0.000893697143, 0.0117654372, 0.999930382, 0.692317963, 0.721535146, -0.00910853222), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.102193557, -0.0132466154, 0.102193557, -0.707106769, -0.704155147, -0.0645408407, 0, -0.0912745371, 0.995825768, -0.707106769, 0.704155147, 0.0645408407), Elapsed)
+				Lerp(tool, CFrame.new(-0.134989843, -0.308188915, -0.0112928348, 0.0356502309, 0.533406198, -0.845107675, -0.0521848276, 0.845485091, 0.531443059, 0.99800092, 0.0251557305, 0.0579774454), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.998428166, 0.412591636, -0.0592898279, 0.0821586475, 0.121606007, -0.989172339, -0.377453536, 0.922386825, 0.0820450634, 0.922376692, 0.366625875, 0.121682666), Elapsed)
+			elseif Frame < 0.17307692836727612 then -- Time Frame: 0.30000001192092896
+				local Elapsed = 1.7333333492279053 * (0.17307692836727612 - Frame)
+				Lerp(joints.rightA, CFrame.new(1.00686538, 0.151460737, 0.258547246, 0.0177058745, -0.0662421584, 0.997646451, -0.026201224, -0.9974913, -0.0657668263, 0.999500215, -0.0249751005, -0.0193970744), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.32830644e-10, 1, 4.65661287e-10, -0.721592069, 0.692277968, -0.00750058889, 0.00089369691, 0.0117654372, 0.999930382, 0.692318022, 0.721535087, -0.00910853222), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.102193452, -0.0132466005, 0.102193527, -0.593256176, -0.796039939, -0.119864203, 0.0165332314, -0.160914049, 0.986829996, -0.804843903, 0.583461225, 0.108624369), Elapsed)
+				Lerp(tool, CFrame.new(-0.00418064371, -0.112125494, -0.00162593229, 0.0151009606, 0.186305061, -0.98237592, -0.0150610767, 0.982418835, 0.186081693, 0.999772549, 0.011985627, 0.0176414233), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.995284557, 0.237774968, -0.177869484, 0.0821586847, 0.399507225, -0.913041055, -0.922728717, 0.37667352, 0.0817856193, 0.376592278, 0.835769832, 0.399583757), Elapsed)
+			elseif Frame < 0.2596153753572668 then -- Time Frame: 0.44999998807907104
+				local Elapsed = 1.7333333492279053 * (0.2596153753572668 - Frame)
+				Lerp(joints.rightA, CFrame.new(1.04010534, 0.286852121, 0.336539745, 0.164284438, -0.0931819603, 0.982001841, -0.563889503, -0.825696349, 0.015985921, 0.809345484, -0.556366146, -0.188192785), Elapsed)
+				Lerp(joints.neck, CFrame.new(2.32830644e-10, 1, 4.65661287e-10, -0.721592069, 0.692277908, -0.00750058889, 0.000893697143, 0.0117654372, 0.999930382, 0.692317963, 0.721535146, -0.00910853222), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.10219346, -0.0132466219, 0.102193572, -0.74002409, -0.66723305, -0.084642455, -0.0237736888, -0.0998190418, 0.994721651, -0.672160029, 0.738130212, 0.0580058917), Elapsed)
+				Lerp(tool, CFrame.new(0, 0, 0, 1.0971867e-08, -0.25100702, -0.967985272, -4.23119815e-08, 0.967985272, -0.25100702, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.993712783, 0.182155013, -0.231574699, -0.0305497795, 0.264092445, -0.964013457, -0.973855853, -0.22506994, -0.0307964459, -0.225103557, 0.93786931, 0.264063776), Elapsed)
+			elseif Frame < 0.27884614326544777 then -- Time Frame: 0.4833333194255829
+				local Elapsed = 1.7333333492279053 * (0.27884614326544777 - Frame)
+				Lerp(joints.leftA, CFrame.new(-0.993712902, 0.213943422, -0.225990087, 1.30286253e-08, -2.68036064e-08, -0.99999994, -0.898971319, -0.438007414, 0, -0.438007504, 0.898971438, 5.96046448e-08), Elapsed)
+				Lerp(joints.neck, CFrame.new(1.5522042e-10, 1, 3.1044084e-10, -0.93772471, 0.347358555, -0.0037927134, -0.00104991614, 0.00808402523, 0.999966741, 0.347377688, 0.93769753, -0.0072158929), Elapsed)
+				Lerp(joints.root, CFrame.new(-0.0681289732, -0.00883108098, 0.0681290478, -0.956837058, -0.288578779, -0.0344257057, -0.0510747582, 0.0503612347, 0.997424245, -0.286101729, 0.956130743, -0.0629265904), Elapsed)
+				Lerp(tool, CFrame.new(0, 0, 0, 1.00405471e-08, -0.25100708, -0.967985272, 0.0636417419, 0.966022968, -0.250498235, 0.997972846, -0.0616042651, 0.0159745328), Elapsed)
+				Lerp(joints.rightA, CFrame.new(1.06532931, 0.727468729, 0.108683646, -0.115971267, -0.418103546, 0.900966585, -0.428697735, -0.797177494, -0.425120234, 0.895974398, -0.435543776, -0.0867904276), Elapsed)
+			elseif Frame < 0.36538460744908585 then -- Time Frame: 0.6333333253860474
+				local Elapsed = 1.7333333492279053 * (0.38461539255091415 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.765930355, 0.025151372, -0.66502434, 0.67852217, 0.278907329, 0.679571748, 0.576077521, 0.371975243, -0.727852523, -0.455787301, 0.885350108, 0.0917213261), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -0.70692122, -0.707292318, 0, 0, 0, 1, -0.707292318, 0.70692122, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.614750385, 0.775098681, -0.14595826, 0.179546654, 0.317724317, 0.931028545, 0.768013597, 0.546143949, -0.334487557), Elapsed)
+				Lerp(tool, CFrame.new(0, 0, 0, 2.87246653e-08, -0.657143712, -0.753765345, -3.29481296e-08, 0.753765345, -0.657143712, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.813892961, 0.267510772, 0.153532147, 0.390237778, 0.688536763, -0.611254036, 0.0227406919, 0.656480849, 0.753999829, 0.920433283, -0.308139682, 0.240525901), Elapsed)
+			elseif Frame < 0.38461539255091415 then -- Time Frame: 0.6666666865348816
+				local Elapsed = 1.7333333492279053 * (0.38461539255091415 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.765930355, 0.025151372, -0.66502434, 0.67852217, 0.278907329, 0.679571748, 0.576077521, 0.371975243, -0.727852523, -0.455787301, 0.885350108, 0.0917213261), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -0.70692122, -0.707292318, 0, 0, 0, 1, -0.707292318, 0.70692122, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.614750385, 0.775098681, -0.14595826, 0.179546654, 0.317724317, 0.931028545, 0.768013597, 0.546143949, -0.334487557), Elapsed)
+				Lerp(tool, CFrame.new(0, 0, 0, 2.87246653e-08, -0.657143712, -0.753765345, -3.29481296e-08, 0.753765345, -0.657143712, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.813892961, 0.267510772, 0.153532147, 0.390237778, 0.688536763, -0.611254036, 0.0227406919, 0.656480849, 0.753999829, 0.920433283, -0.308139682, 0.240525901), Elapsed)
+			elseif Frame < 0.4230769283672761 then -- Time Frame: 0.7333333492279053
+				local Elapsed = 1.7333333492279053 * (0.4230769283672761 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.765930355, 0.0251507759, -0.66502434, 0.660427511, 0.319401145, 0.679571748, 0.552545965, 0.406108201, -0.727852523, -0.508456588, 0.856188476, 0.0917213261), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -0.70692122, -0.707292259, 0, 0, 0, 1, -0.707292259, 0.70692122, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.58536166, 0.797526002, -0.14595826, 0.191292226, 0.310794175, 0.931028545, 0.787882566, 0.51706779, -0.334487557), Elapsed)
+				Lerp(tool, CFrame.new(0, 0, 0, 2.87246653e-08, -0.657143712, -0.753765345, -3.29481296e-08, 0.753765345, -0.657143712, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.81389308, 0.267510802, 0.15353179, 0.431873888, 0.688536704, -0.582582235, -0.0298434123, 0.656480849, 0.753752053, 0.901440084, -0.308139622, 0.304065257), Elapsed)
+			else
+				local Elapsed = 1.7333333492279053 * (0.5 - Frame)
+				Lerp(joints.rightA, CFrame.new(0.765930355, 0.025151372, -0.66502434, 0.67852217, 0.278907329, 0.679571748, 0.576077521, 0.371975243, -0.727852523, -0.455787301, 0.885350108, 0.0917213261), Elapsed)
+				Lerp(joints.neck, CFrame.new(0, 1, 0, -0.70692122, -0.707292318, 0, 0, 0, 1, -0.707292318, 0.70692122, 0), Elapsed)
+				Lerp(joints.root, CFrame.new(0, 0, 0, -0.614750385, 0.775098681, -0.14595826, 0.179546654, 0.317724317, 0.931028545, 0.768013597, 0.546143949, -0.334487557), Elapsed)
+				Lerp(tool, CFrame.new(0, 0, 0, 2.87246653e-08, -0.657143712, -0.753765345, -3.29481296e-08, 0.753765345, -0.657143712, 1, 4.37113883e-08, 1.91068547e-15), Elapsed)
+				Lerp(joints.leftA, CFrame.new(-0.813892961, 0.267510772, 0.153532147, 0.390237778, 0.688536763, -0.611254036, 0.0227406919, 0.656480849, 0.753999829, 0.920433283, -0.308139682, 0.240525901), Elapsed)
+			end 
+
+			return
+		end
+
+		i = i + delta * 60
+
+		if i > 9e9 then i = 0 end
+
+		if not equipped then
+			tool.Grip = CFrame.Angles(0, math.rad(-90), 0)
+			swap(joints, true)
+		else
+			swap({
+				rightA = true
+			})
+			joints.rightA.C0 = joints.rightA.C0:Lerp(originalC0.rightA * CFrame.new(-0.025, -0.755 + rad(2 * sin(i/50)), -0.093) * CFrame.Angles(math.rad(-11.02 + 4 * sin(i/50)), math.rad(-27.59 - 1.15 * sin(i/50)), math.rad(103.51 + 1.5 * sin(i/50))), alphaFromStep(.3, delta))
+			tool.Grip = tool.Grip:Lerp((originalGrip * CFrame.new(-0.04, 0.433 + .007 * sin(i/50), 0.03 - 0.03 * sin(i/50)) * CFrame.Angles(rad(-.48 - 2* sin(i/50)), rad(-3.373 - 1.166 * sin(i/50)), rad(42.69 + 0.34599 * sin(i / 50)))):Inverse(), alphaFromStep(.3, delta))
+		end
+	end)
+
+	if not owner then
+		local spawnSound = Instance.new("Sound")
+		spawnSound.SoundId = "rbxassetid://14662830203"
+		spawnSound.Volume = 1
+		spawnSound.PlayOnRemove = true
+		spawnSound.Parent = workspace
+		spawnSound:Destroy()	
+	end
+
+	humanoid.MaxHealth = humanoid.MaxHealth + 800
+	humanoid.Health = humanoid.MaxHealth
+	humanoid:GetPropertyChangedSignal("PlatformStand"):Connect(function()
+		humanoid.PlatformStand = false
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, false)
+	end)
+	rootPart.ChildAdded:Connect(function(v)
+		if v:IsA("BodyAngularVelocity") then 
+			v.P = 0
+			v.AngularVelocity = Vector3.zero
+			task.defer(pcall, game.Destroy, v)
+		end
+	end)
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, false)
+
+	pcall(function()
+		char.Health:Destroy()
+	end)
+end
+
+local function newChar()
+	task.wait()
+	
+	pcall(game.Destroy, birdUpTool)
+	local clone = birdUp:Clone()
+	birdUpTool = Instance.new("Tool")
+	birdUpTool.Name = "bird up"
+	birdUpTool.ToolTip = "It's the beast! A big, scary monster lives in the black dusky forest!"
+	clone.Name = "Handle"
+	clone.Parent = birdUpTool
+	birdUpTool.CanBeDropped = false
+	birdUpTool.Grip = CFrame.new(0, -0.43, 0.02) * CFrame.Angles(math.rad(4.43), 0, 0)
+	birdUpTool.Parent = owner.Backpack
+
+	--birdUpTool.AncestryChanged:Connect(function()
+	--	task.delay(0, pcall, game.Destroy, birdUpTool)
+	--end)
+	
+	birdUpTool.Activated:Connect(function()
+		if not owner.Character then return end
+		
+		local root = owner.Character:FindFirstChild("HumanoidRootPart")
+		
+		if not root or not root:IsA("BasePart") then return end
+		
+		birdUpTool:Destroy()
+		
+		local birds = {}
+		local plrs = game:GetService("Players"):GetPlayers()
+		
+		for k, v in next, plrs do
+			pcall(function()
+				if v == owner then return end
+				local rootC = v.Character:FindFirstChild("HumanoidRootPart")
+				
+				if not v.Character:FindFirstChild("Torso") then return end -- kill r15
+				
+				if (root.Position - rootC.Position).Magnitude <= 8 then
+					table.insert(birds, {
+						magnitude = (root.Position - rootC.Position).Magnitude,
+						player = v
+					})
+				end
+			end)
+		end
+		
+		table.sort(birds, function(a, b)
+			return a.magnitude < b.magnitude
+		end)
+		
+		birds = { { player = owner }, birds[1], birds[2] }
+		
+		task.defer(function()
+			local spawnSound = Instance.new("Sound")
+			spawnSound.SoundId = "rbxassetid://14662830203"
+			spawnSound.Volume = (game.PlaceId == 11510416200 or game.PlaceId == 8769702035) and .1 or 1
+			spawnSound.PlayOnRemove = true
+			spawnSound.Parent = workspace
+			spawnSound:Destroy()
+		end)
+		-- tiltedScale, punishment, brilliantEyes
+		
+		if not birds[2] then
+			giveTool(owner, 0, birds, {}, nil, 2, 1)
+			return
+		end
+		
+		local birdHandles = {}
+		local indexes = { 1, 2, 3 }
+		local sharedIndex
+		local randomIndex = {}
+		
+		if #birds == 2 then
+			for k, v in next, birds do
+				randomIndex[k] = table.remove(indexes, math.random(#indexes))
+			end
+		
+			sharedIndex = indexes[1]
+		else
+			for k, v in next, birds do
+				if #indexes == 0 then 
+					randomIndex[k] = math.random(3)
+				else
+					randomIndex[k] = table.remove(indexes, math.random(#indexes))
+				end
+			end
+		end
+		
+		for k, v in next, birds do
+			task.spawn(giveTool, v.player, k, birds, birdHandles, #birds, sharedIndex, randomIndex[k])
+		end
+	end)
+end
+
+owner.CharacterAdded:Connect(newChar)
+newChar()
