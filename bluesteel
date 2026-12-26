@@ -1,0 +1,3469 @@
+	--<< 19/02/2024 >>--
+if false then NLS = nil owner = nil end
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+local TweenService = game:GetService("TweenService")
+local JointsService = game:GetService("JointsService")
+local InsertService = game:GetService("InsertService")
+
+local INITIALCLOCK = os.clock()
+local Resume = false
+
+if #Players:GetPlayers() < 1 then
+	Players.PlayerAdded:Wait()
+	task.wait(5)
+end
+
+local Player = owner
+if not Player then
+	local OwnerName = script:FindFirstChild("OwnerName")
+	if OwnerName then
+		Player = Players:FindFirstChild(OwnerName.Value) or Players:FindFirstChild("Player1")
+	end
+end
+
+local UID = nil
+pcall(function()
+	UID = Player.UserId
+end)
+
+local Instance_new = Instance.new
+local Destroy = game.Destroy
+
+local tween_info = TweenInfo.new
+
+local table_find = table.find
+
+local coroutine_resume = coroutine.resume
+local coroutine_create = coroutine.create
+local coroutine_yield = coroutine.yield
+local coroutine_close = coroutine.close
+local coroutine_wrap = coroutine.wrap
+local coroutine_status = coroutine.status
+
+local task_spawn = task.spawn
+local task_defer = task.defer
+local task_cancel = task.cancel
+local task_desynchronize = task.desynchronize
+local task_synchronize = task.synchronize
+
+local NSParent = Instance.new("Actor")
+
+local NLS = NLS or require(13482937602)()
+local PenvModule = require(18916558112)
+local Assets = require(17461333219)()
+
+local KPF = require(Assets.modules.KPF)
+local Signal = require(Assets.modules.Signal)
+
+local Penv = PenvModule(NSParent)
+
+
+local MethodRoot = {}
+MethodRoot.MaxDeferDepth = 80;
+MethodRoot.TweenData = {game, tween_info(0), {}}
+MethodRoot.HNError = "C stack overflow"
+
+MethodRoot.Supernull = function(n, f, ...)
+	local var = {...}
+	local SNThread; SNThread = coroutine_create(function()
+		for i = 1, n do
+			if i > MethodRoot.MaxDeferDepth then
+				coroutine_wrap(function()
+					task_desynchronize()
+					task_synchronize()
+
+					coroutine_resume(SNThread)
+				end)()
+
+				coroutine_yield(SNThread)
+			else	
+				task_defer(coroutine_resume, SNThread)
+				coroutine_yield(SNThread)
+			end
+		end
+		if f then
+			f(table.unpack(var))
+		end
+		return coroutine_close(SNThread)
+	end)
+	return task_spawn(SNThread)
+end
+
+MethodRoot.Hypernull = function(f, ...)
+	if coroutine_status(task_spawn(MethodRoot.Hypernull, f, ...)) ~= "dead" then
+		f(...)
+	end
+end
+
+MethodRoot.Timeshift = function(f, ...)
+	local Args = {...}
+	local Container = Instance.new("Folder")
+	local YieldInstance = Instance.new("Folder")
+	
+	coroutine.wrap(function()
+		Container:WaitForChild("Folder")
+		Container:Destroy()
+		f(table.unpack(Args))
+	end)()
+	
+	YieldInstance.Parent = Container
+end
+
+MethodRoot.V1 = function(s, f)
+	if typeof(s) ~= 'RBXScriptSignal' then return end
+	if type(f) ~= 'function' then return end
+	local g = nil;
+	local c;
+	local k;
+	local r; r = function(k)
+		if k then return end
+		c = s:Connect(function(...)
+			r(g)
+			f(...)
+			c:Disconnect()
+		end)
+	end
+	r(g)
+	return {
+		Connected = true;
+		Disconnect = function(self)
+			if c then
+				c:Disconnect()
+			end
+			g = 1
+			self.Connected = false
+		end,
+	}
+end
+
+MethodRoot.V2 = function(f)
+	local t = TweenService.Create(TweenService, table.unpack(MethodRoot.TweenData))
+	t.Completed:Once(f)
+	t:Play()
+end
+
+MethodRoot.V3 = function(Target, Parent)
+	Parent = Parent or Target.Parent
+
+	local Folder = Instance.new("Folder")
+	Folder.Name = tostring(Parent)
+	Folder.ChildAdded:Once(Destroy)
+
+	Target.Parent = Folder
+	Target.Parent = Parent
+	Folder:Destroy()
+end
+
+MethodRoot.V4 = function(Target, Parent, Callback, Class)
+	local Folder = Instance.new(Class or "Folder")
+	Callback = Callback or function() end
+	Folder.Destroying:Connect(function()
+		Target.Parent = Parent or Instance.new(Class or "Folder")
+		Callback()
+	end)
+	Target.Parent = Folder
+	Folder:Destroy()
+end
+
+MethodRoot.FindAccessibleAncestor = function(thing)
+	local Object = game
+	while true do
+		local Caught = false
+		for _, v in next,Object:GetChildren() do
+			if v:IsAncestorOf(thing) then
+				Object = v
+				Caught = true
+				break
+			end
+		end
+		if not Caught then
+			break
+		end
+	end
+	return Object
+end;
+
+MethodRoot.ForceClone = function(thing)
+	local o = thing.Parent
+	local m, h, d, a = Instance.new("Folder"), Instance.new("Humanoid"), Instance.new("HumanoidDescription")
+	h.Parent = m
+	d.Parent = m
+	thing.Parent = d
+	
+	m.Parent = game
+	h:ApplyDescription(d)
+	m.Parent = nil
+	thing.Parent = o
+	a = h:GetAppliedDescription()
+	a.Parent = nil
+	a = a:GetChildren()[1]
+	a.Parent = o
+	
+	m:Destroy()
+	
+	return a
+end
+
+MethodRoot.ForceLock = function(thing)
+	
+end
+
+MethodRoot.ForceParent = function(container, parent, thing, exe)
+	local R = Assets.other.Rig:Clone()
+	local H = R.Humanoid
+	local Head = R.Head
+	local Root = R.HumanoidRootPart
+	
+	exe = exe or function(f, ...) f(...) end
+	if not parent then
+		exe = function(f, ...) f(...) end
+	end
+	
+	if parent then
+		R:PivotTo(CFrame.new(-1e9, -1e9, -1e9))
+	end
+	
+	exe(function()
+		Root.Parent = parent
+		H.Parent = parent
+		pcall(function()
+			H:ReplaceBodyPartR15(Enum.BodyPartR15.RootPart, thing)
+		end)
+		H:Destroy()
+		Root:Destroy()
+	end)
+end
+
+MethodRoot.PermLock = function(mode, parent, thing, exe)
+	if mode == "singular" then
+		MethodRoot.ForceParent(parent, nil, thing, exe)
+		MethodRoot.ForceParent(nil, workspace, thing, exe)
+	elseif mode == "whole" then
+		
+	end
+end
+
+MethodRoot.Resynchronize = function(f, ...)
+	local IN = Instance.new("BindableEvent")
+	local Args = table.pack(...)
+	IN.Event:Once(function()
+		f(table.unpack(Args))
+		IN:Destroy()
+	end)
+	IN:Fire()
+end
+
+
+Assets = MethodRoot.ForceClone(Assets)
+
+local ResumptionLoop = Signal.new()
+
+local SavedSettings = {};
+--[[
+do
+	local result = HttpService:RequestAsync({
+		Url = "https://db.scscs.cc/katar/",
+		Headers = {
+			["content-type"] = "application/json",
+			["key"] = "2d1614f6a393a01bf14d05fff4e367410119b3fb544b69e6"
+		},
+		Body = HttpService:JSONEncode({ 
+			["message"] = "ur faggot" 
+		}),
+		Method = "POST",
+	})
+
+	print(result)
+
+	local result = HttpService:RequestAsync({
+		Url = "https://db.scscs.cc/katar/663a97eaddb086fc9952e562",
+		Headers = {
+			["content-type"] = "application/json",
+			["key"] = "66b4f111bf43d760311af32f51ab49ee"
+		},
+		Method = "GET"
+	})
+	
+	print(HttpService:JSONDecode(result))
+end
+
+]]
+
+local Resume = true
+local AntideathSettings = {
+	Signals = {
+		Enabled = false;
+	};
+	Supernull = {
+		Depth = 1200;
+		Enabled = true;
+	};
+	Hypernull = {
+		Type = "thread";
+		Enabled = true;
+	};
+	Adapt = {
+		Depth = 0;
+		Limit = 1/0;
+		Enabled = false;
+	};
+	Locked = {
+		Enabled = false;
+		Mode = "permlock";
+		Permlock = "singular"
+	};
+	Parallel = {
+		Enabled = true;
+	};
+	CR = {
+		Type = "anim";
+		Enabled = false;
+	};
+	Mode = "normal";
+}
+
+
+local ScriptSettings = {
+	ServerMouse = {
+		Enabled = false;
+	};
+	Kill = {
+		Mode = "Destroy";
+		Decimate = false;
+	};
+	Decimate = {
+		Enabled = false;
+		Mode = "signal"
+	};
+	Camera = {
+		FollowHead = false;
+		Lerp = false;
+	};
+	Song = {
+		Muted = false;
+	};
+	AttackNotification = {
+		Enabled = false;
+	}
+};
+
+local function exec(f, ...)
+	if AntideathSettings.Hypernull.Enabled then
+		return MethodRoot.Hypernull(f, ...)
+	end
+	f(...)
+end
+
+
+Penv(function()
+	task.wait()
+end)
+
+
+do
+	if RunService:IsStudio() or game.PlaceId == 843495510 then
+		AntideathSettings.Supernull.Depth = 120;
+		AntideathSettings.Adapt.Limit = 2000;
+		AntideathSettings.Hypernull.Enabled = false;
+	end
+
+	Penv(function()
+		local MainLoop; MainLoop = RunService.PostSimulation:ConnectParallel(function()
+			task_synchronize()
+			if not Resume then MainLoop:Disconnect() end
+			if not AntideathSettings.Supernull.Enabled then
+				ResumptionLoop:Fire()
+				return
+			end
+
+			local Depth = AntideathSettings.Supernull.Depth
+			if AntideathSettings.Adapt.Enabled then
+				Depth = Depth + AntideathSettings.Adapt.Depth
+			end
+
+			MethodRoot.V2(function()
+				if not RunService:IsStudio() then
+					task_synchronize()
+				end
+
+				MethodRoot.Supernull(Depth, function()
+					ResumptionLoop:Fire()
+				end)
+			end)
+		end)
+	end)
+end
+
+
+--[[
+
+
+local thing = Signal.new()
+
+local kk = nil
+ResumptionLoop.Event:Connect(function()
+	kk = game:GetService("ScriptContext").Error:Connect(function(message, trace, scr)
+		if scr ~= script and message == MethodRoot.HNError then
+			thing:Fire()
+		end
+	end)
+end)
+
+RunService.PreAnimation:Connect(function()
+	pcall(function()
+		kk:Disconnect()
+		kk = nil
+	end)
+end)
+]]	
+
+local InputRemote = nil
+local CameraRemote = nil
+local ReplicationRemote = nil
+
+local SecurityKey = KPF:GenerateUniqueString()..UID
+
+local AttackDebounces = {}
+
+local Connect = game.Destroying.Connect
+local ConnectParallel = game.Destroying.ConnectParallel
+local GetPropertyChangedSignal = game.GetPropertyChangedSignal
+
+local LockedCharacter = MethodRoot.ForceClone(Assets.lchar.locked)
+
+local Instance = setmetatable({
+	Antideath = function(ClassName)
+		local SandboxedInstance, DefaultInstance = Instance_new(ClassName), Instance_new(ClassName)
+
+		local Proxy = newproxy(true)
+		local InstanceMeta = getmetatable(Proxy)
+
+		local InstanceInternal = {
+			SpecialIndexes = {"function", "RBXScriptConnection"};
+			Indexed = {}; ReadIndexed = {};
+			Children = {};
+			Inactive = false;
+
+			ApplyIndexes = function(self, exclude)
+				for i, v in self.ReadIndexed do
+					if not table.find((exclude or {}), i) then
+						if typeof(v) == "userdata" then
+							v = v:GetInternal().ReadIndexed[i]
+						end
+						pcall(function()
+							SandboxedInstance[i] = v
+						end)
+					end
+				end
+			end;
+		}
+
+		local StopSignals = function() end
+
+		local function NotifyDeath(Reason)
+			if not InputRemote then
+				return
+			end
+			if not AttackDebounces[Reason] or AttackDebounces[Reason] + 4 < os.clock() then
+				coroutine.wrap(function()
+					InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+						Title = "bluesteel";
+						Text = "attacked with "..string.lower(Reason);
+						Duration = 2;
+					});
+					AttackDebounces[Reason] = os.clock()
+				end)()
+			end
+		end
+
+		local Sandboxed, Events = {}, {}
+		do --//Antideath
+			Events.ScriptChanged = Signal.new()
+			local Antideath = {
+				IsDead = false;
+				AllowedInstances = {};
+
+				AntiVPF = nil;
+				AntiCDV = nil;
+				AntiCrossboundaryTamper = nil;
+
+				ConnectionsActive = false;
+				Connections = {
+					Antideath = {};
+					Sandboxed = {};
+				};
+				ConnectionFunctions = {
+					Antideath = {
+						Destroying = function(self)
+							if not Resume then return end
+							self:Refit()
+							if ScriptSettings.AttackNotification.Enabled then
+								NotifyDeath("Destroying")
+							end
+						end,
+						ChildAdded = function(self, v)
+							if not Resume then return end
+							if not table.find(self.AllowedInstances, v) then
+								self:Refit()
+								if ScriptSettings.AttackNotification.Enabled then
+									NotifyDeath("ChildAdded")
+								end
+							end
+						end,
+					};
+					Sandboxed = {};
+				};
+
+				PTriggered = 0;
+
+				Counter = 0;
+				LastRefit = 0;
+				LastAlive = 0;
+
+				SandboxFunctions = {};
+				FixProperties = function(self, exclude)
+					if SandboxedInstance:IsA("MeshPart") and not table_find((exclude or {}), "MeshId") then
+						SandboxedInstance:ApplyMesh(DefaultInstance)
+					end
+					InstanceInternal:ApplyIndexes(exclude)
+				end,
+				ApplyConnections = function(self)
+					local ADConnections = self.Connections.Antideath
+					local function Check(i, CompareDefault)
+						if CompareDefault then
+							return SandboxedInstance[i] ~= DefaultInstance[i]
+						end
+						return SandboxedInstance[i] ~= InstanceInternal.ReadIndexed[i]
+					end
+					local function SpecificProperty(i, c, CompareDefault)
+						if c == nil then
+							c = i
+						end
+						local Signal = GetPropertyChangedSignal(SandboxedInstance, c)
+						if AntideathSettings.Parallel.Enabled then
+							ADConnections[i.."ChangedP"] = Signal:ConnectParallel(function()
+								if Check(i, CompareDefault) then
+									task_synchronize()
+									self:Refit()
+									if ScriptSettings.AttackNotification.Enabled then
+										NotifyDeath(i.." Tamper")
+									end
+								end
+							end)
+						end
+						ADConnections[i.."Changed"] = Signal:Connect(function(...)
+							if Check(i, CompareDefault) then
+								self:Refit()
+								if ScriptSettings.AttackNotification.Enabled then
+									NotifyDeath(i.." Tamper")
+								end
+							end
+						end)
+					end
+					Penv(function()
+						for i, v in next, self.ConnectionFunctions.Antideath do
+							local Signal = SandboxedInstance[i]
+							if AntideathSettings.Parallel.Enabled then
+								ADConnections[i.."p"] = Signal:ConnectParallel(function(...)
+									task_synchronize()
+									v(self, ...)	
+								end)
+							end
+							ADConnections[i] = Signal:Connect(function(...)
+								v(self, ...)
+							end)
+						end
+						for i, v in next, InstanceInternal.ReadIndexed do
+							local c = i
+							if i == "CFrame" then
+								c = "AssemblyCenterOfMass"
+							end
+							SpecificProperty(i, c, false)
+						end
+						SpecificProperty("MeshId", nil, true)
+					end)
+				end,
+				ApplySandboxConnections = function(self)
+					for i, v in next, self.ConnectionFunctions.Sandboxed do
+						self.Connections.Sandboxed[i] = SandboxedInstance[i]:Connect(v, self)
+					end
+				end,
+				Refit = function(self)
+					if InstanceInternal.Inactive then
+						return false
+					end
+					local OldInstance = SandboxedInstance
+					local Parent = InstanceInternal.ReadIndexed.Parent
+					if typeof(Parent) == "userdata" then
+						Parent = Parent:GetInstance()
+					end
+					self.LastRefit = self.Counter
+					SandboxedInstance= Instance_new(ClassName)
+					for _, v in next, self.Connections.Antideath do v:Disconnect() end
+					for _, v in next, self.Connections.Sandboxed do v:Disconnect() end
+					local function Clean()
+						SandboxedInstance.Parent = Parent
+						self:FixProperties({"Parent"})
+					end
+					local function Exotic()
+						local Wrap = Instance.new("WrapLayer")
+						table.insert(self.AllowedInstances, Wrap)
+						Wrap.Name = ""
+						Wrap.Parent = SandboxedInstance
+						MethodRoot.V4(Wrap, SandboxedInstance, nil, "MeshPart")
+					end
+					for _, v in next, InstanceInternal.Children do
+						v:Refit()
+					end
+					self:FixProperties({"Parent"})
+					self:ApplySandboxConnections()
+					if self.ConnectionsActive or RunService:IsStudio() then
+						self:ApplyConnections()
+					end
+					pcall(Destroy, OldInstance)
+					self.AntiCDV = SandboxedInstance.Destroying:Once(function() end)
+					if AntideathSettings.Hypernull.Enabled then
+						MethodRoot.Hypernull(Clean)
+						if ClassName == "MeshPart" then
+							Exotic()
+						end
+						self.AntiVPF = SandboxedInstance.AncestryChanged:Once(function() end)
+						return
+					end
+					Clean()
+					if ClassName == "MeshPart" then
+						Exotic()
+					end
+					self.AntiVPF = SandboxedInstance.AncestryChanged:Once(function() end)
+					return
+				end,	
+				PollDeath = function(self, Refit) self.IsDead = false
+					local function OnDead(Reason)
+						if Refit then
+							self:Refit()
+						end
+						self.IsDead = true
+						if ScriptSettings.AttackNotification.Enabled then
+							NotifyDeath(Reason)
+						end
+						return true
+					end
+					if InstanceInternal.Inactive then
+						return false
+					end
+					if not pcall(game.GetFullName, SandboxedInstance) then
+						return OnDead("ForceLock")
+					end
+					for i, v in next, InstanceInternal.ReadIndexed do
+						local Type = typeof(v)
+						if not (Type == "RBXScriptSignal" or Type == "function" or Type == "table") then 
+							if Type == "userdata" then
+								v = v:GetInstance()
+							end
+							if SandboxedInstance[i] ~= InstanceInternal.ReadIndexed[i] then 
+								return OnDead(i.." Tamper")
+							end
+						end
+					end
+					if self.AntiVPF and not self.AntiVPF.Connected then
+						return OnDead("Hyper Derender / Parent desynchronization")
+					end
+					if self.AntiCDV and not self.AntiCDV.Connected then
+						return OnDead("CDV")
+					end
+					if ClassName == "MeshPart" and SandboxedInstance.MeshId ~= DefaultInstance.MeshId then return OnDead("ApplyMesh Degradation") end
+					if #SandboxedInstance:GetChildren() ~= #InstanceInternal.Children then return OnDead("SpecialMesh Degradation") end
+					return false
+				end,
+				Adapt = function(self, FrameLoss)
+					local AdaptDepth = AntideathSettings.Adapt.Depth
+					local Counter = self.Counter
+					if self:PollDeath() then
+						if Counter >= (self.LastAlive + 2) then
+							AdaptDepth = AdaptDepth + (100 * FrameLoss)
+						end
+					else
+						self.LastAlive = Counter
+						if Counter >= (self.LastRefit + 3) and AntideathSettings.Adapt.Depth  > 0 then
+							AdaptDepth = AdaptDepth - (500 * FrameLoss)
+						end
+					end
+					AdaptDepth = math.clamp(math.ceil(AdaptDepth), 0, AntideathSettings.Adapt.Limit)
+					AntideathSettings.Adapt.Depth = AdaptDepth
+				end,
+			}
+
+			StopSignals = function()
+				for _, c in next, Antideath.Connections do
+					for i, v in next, c do
+						v:Disconnect()
+					end
+				end
+			end
+
+			local AntiContainer = nil
+
+			local FrameLoss = 1
+			local FrameLossLoop; FrameLossLoop = RunService.Heartbeat:Connect(function(DeltaTime)
+				if not Resume or InstanceInternal.Inactive then FrameLossLoop:Disconnect() return end
+				FrameLoss = DeltaTime * 60
+			end)
+
+			local PreLoop; PreLoop = RunService.PreAnimation:Connect(function()
+				if not Resume or InstanceInternal.Inactive then PreLoop:Disconnect() return end
+				Antideath.ConnectionsActive = false
+				if AntideathSettings.Adapt.Enabled then
+					Antideath:Adapt(FrameLoss)
+				end
+				for i, v in Antideath.Connections.Antideath do
+					v:Disconnect()
+				end
+				Antideath.Counter = Antideath.Counter + 1
+				
+				if AntiContainer then
+					pcall(function()
+						AntiContainer:Destroy()
+					end)
+				end
+			end)
+
+			local MainLoop; MainLoop = ResumptionLoop.Event:Connect(function()
+				if not Resume or InstanceInternal.Inactive then MainLoop:Disconnect() return end
+				for _, v in next, Antideath.Connections.Antideath do
+					v:Disconnect()
+				end
+				Antideath.ConnectionsActive = true
+				Antideath:PollDeath(true)
+				Antideath:ApplyConnections()
+				
+				local Anti = Instance.new("MeshPart", AntiContainer)
+				AntiContainer = Instance.new("Folder") table.insert(Antideath.AllowedInstances, AntiContainer)
+				Anti.Size = Vector3.zero
+				Anti.CFrame = CFrame.fromMatrix(SandboxedInstance.Position, Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero)
+				Anti.Anchored = false
+				AntiContainer.Parent = SandboxedInstance
+				MethodRoot.V4(Anti, AntiContainer, nil)
+			end)
+
+			Players.PlayerAdded:Connect(function()
+				local Wrap = Instance.new("WrapLayer")
+				table.insert(Antideath.AllowedInstances, Wrap)
+				Wrap.Name = ""
+				Wrap.Parent = SandboxedInstance
+				MethodRoot.V4(Wrap, SandboxedInstance, nil, "MeshPart")
+			end)
+
+			function Sandboxed:Refit() Antideath:Refit() end
+			if ClassName == "RemoteEvent" then
+				Events.OnServerEvent = Signal.new()
+				Antideath.ConnectionFunctions.Sandboxed.OnServerEvent = function(...)
+					Events.OnServerEvent:Fire(...)
+				end
+			end
+			
+			function Sandboxed:DisconnectSignals()
+				for _, t in next, Antideath.Connections do
+					for _, v in next, t do
+						v:Disconnect()
+					end
+				end
+			end
+
+			Antideath:ApplySandboxConnections()
+			if ClassName == "MeshPart" then
+				local Wrap = Instance.new("WrapLayer")
+				table.insert(Antideath.AllowedInstances, Wrap)
+				Wrap.Name = ""
+				Wrap.Parent = SandboxedInstance
+				MethodRoot.V4(Wrap, SandboxedInstance, nil, "MeshPart")
+			end
+			task.defer(function()
+				Antideath:ApplyConnections()
+				Antideath.AntiVPF = SandboxedInstance.AncestryChanged:Once(function() end)
+			end)
+			Antideath.AntiCDV = SandboxedInstance.Destroying:Once(function() end)
+		end
+
+		do --//Indexing
+			InstanceMeta.__index = function(self, i)	
+				if pcall(function() local _=DefaultInstance[i] end) and (not Sandboxed[i]) then
+					local Type = typeof(DefaultInstance[i])
+					if table.find(InstanceInternal.SpecialIndexes, Type) then
+						if Type == "function" then
+							return function(self, ...)
+								return SandboxedInstance[i](SandboxedInstance, ...)
+							end
+						end
+						return SandboxedInstance[i]
+					end
+					if not InstanceInternal.Indexed[i] then
+						return DefaultInstance[i]
+					end
+				end
+				return InstanceInternal.Indexed[i]
+			end
+
+			
+			InstanceMeta.__newindex = function(self, i, v)
+				if InstanceInternal.Inactive then return end
+				pcall(function()
+					if typeof(v) == "userdata" then
+						local Internal = v:GetInternal()
+						if i == "Parent" then
+							InstanceInternal.Indexed[i] = v InstanceInternal.ReadIndexed[i] = v
+							SandboxedInstance[i] = v:GetInstance()
+							table.insert(Internal.Children, Proxy)
+						end
+						return
+					end
+
+					InstanceInternal.Indexed[i] = v InstanceInternal.ReadIndexed[i] = v
+					SandboxedInstance[i] = v
+				end)
+
+				Events.ScriptChanged:Fire(i)
+			end
+
+			InstanceMeta.__tostring = function(self)
+				return InstanceInternal.Indexed.Name or DefaultInstance.Name
+			end
+
+			if ClassName == "MeshPart" then
+				function Sandboxed:ApplyMesh(mesh) for i = 1, 2 do (i == 1 and DefaultInstance or SandboxedInstance):ApplyMesh(mesh) end end
+			end
+
+			if ClassName == "RemoteEvent" then
+				function Sandboxed:FireClient(Player, ...) SandboxedInstance:FireClient(Player, ...) end
+				function Sandboxed:FireAllClients(...) SandboxedInstance:FireAllClients(...) end
+			end
+
+			function Sandboxed:Destroy()
+				InstanceInternal.Inactive = true	
+				InstanceInternal.Indexed.Parent = nil
+				StopSignals()
+				pcall(Destroy, SandboxedInstance)
+			end
+
+			function Sandboxed:GetInternal() return InstanceInternal end
+			function Sandboxed:GetInstance() return SandboxedInstance end
+			for Index, Value in Events do
+				Sandboxed[Index] = Value.Event
+			end
+			for Index, Value in Sandboxed do
+				InstanceInternal.Indexed[Index] = Value
+			end
+		end
+
+		return Proxy
+	end,
+	newLocked = function(internalid)
+		local LockedContainer = MethodRoot.ForceClone(LockedCharacter[internalid])
+		LockedContainer.Name = ""
+
+		local Pointer = LockedContainer._v
+		Pointer.Parent = nil
+	
+		local ObliterationDetection = nil
+	
+		if AntideathSettings.Locked.Mode == "permlock" then
+			MethodRoot.PermLock(AntideathSettings.Locked.Permlock, LockedContainer, Pointer.Value, MethodRoot.Hypernull)
+			LockedContainer:Destroy()
+		elseif AntideathSettings.Locked.Mode == "normal" then
+			LockedContainer.Parent = workspace
+		end
+		
+		local Proxy = newproxy(true)
+		local InstanceMeta = getmetatable(Proxy)
+		
+		local InstanceInternal = {
+			SpecialIndexes = {"function", "RBXScriptConnection"};
+			Inactive = false;	
+			Indexed = {
+				Read = {};
+				Set = {};
+			};
+		}
+		
+		local Events = {} Events.ScriptChanged = Signal.new()
+		local Sandbox = {}
+		
+		local function Destroy()
+			xpcall(function()
+				local CloneRig = Assets.other.Rig:Clone()
+				CloneRig.Humanoid:ReplaceBodyPartR15(Enum.BodyPartR15.Head, Pointer.Value)
+				CloneRig:Destroy()
+				LockedContainer:Destroy()
+			end, function()
+				warn("kill yourself datz")
+			end)
+		end
+		
+		local function NewIndex(i, v)
+			if i == "CFrame" then
+				pcall(function()
+					workspace:BulkMoveTo({Pointer.Value}, {v})
+				end)
+			end
+		end
+		
+		local function Index(i)
+			return InstanceInternal.Indexed.Set[i]
+		end
+		
+
+		do
+			local Antideath = {
+				IsDead = false;
+				HasRefitted = false;
+				
+				Refit = function(self)
+					local OldLocked = LockedContainer
+					LockedContainer = MethodRoot.ForceClone(LockedCharacter[internalid])
+					LockedContainer.Name = ""
+					
+					pcall(function()
+						workspace:BulkMoveTo({Pointer.Value}, {CFrame.new(9e9, 9e9, 9e9)})
+						if OldLocked and AntideathSettings.Locked.Mode == "normal" then
+							pcall(function()
+								OldLocked:Destroy()
+							end)
+						end
+					end)
+					
+					Pointer = LockedContainer._v
+					Pointer.Parent = nil
+					
+					for i, v in next, InstanceInternal.Indexed.Set do
+						NewIndex(i, v)
+					end
+					
+					if AntideathSettings.Locked.Mode == "permlock" then
+						MethodRoot.PermLock(AntideathSettings.Locked.Permlock, LockedContainer, Pointer.Value, MethodRoot.Hypernull)
+						LockedContainer:Destroy()
+					elseif AntideathSettings.Locked.Mode == "normal" then
+						LockedContainer.Parent = workspace
+					end
+					return
+				end,
+				PollDeath = function(self, Refit) self.IsDead = false
+					local function OnDead(Reason)
+
+						if Refit then
+							self:Refit()
+						end
+						if Reason == "ForceRemove" then
+							local Detect = Instance.new("Folder")
+							Penv(function()
+								local Dest; Dest = Detect.Destroying:ConnectParallel(function()
+									task_synchronize()
+									self:PollDeath(true)
+									Dest:Disconnect()
+								end)
+							end)
+							coroutine.wrap(function()
+								for i, v in next, {"Heartbeat", "PreAnimation"} do
+									RunService[v]:Wait()
+								end
+								Detect:Destroy()
+							end)()
+							Detect.Parent = workspace
+						end
+						self.IsDead = true
+						return true
+					end
+					if not workspace:IsAncestorOf(Pointer.Value) then
+						return OnDead("ForceRemove")
+					end
+					if not workspace.CurrentCamera then
+						return OnDead("ForceRemove")
+					end
+				end,
+			}
+			
+			local WorkspaceChanged = nil
+			local CameraDestroyed = nil
+			local function WorkspaceSignals()
+				if WorkspaceChanged then
+					WorkspaceChanged:Disconnect()
+				end
+				if WorkspaceChanged then
+					CameraDestroyed:Disconnect()
+				end
+				Penv(function()
+					WorkspaceChanged = workspace.Changed:ConnectParallel(function(Property)
+						if Property == "ScaleFactor" or Property == "WorldPivotData" then
+							task_synchronize()
+							Antideath:Refit()
+						end
+					end)
+					CameraDestroyed = workspace.CurrentCamera.Destroying:ConnectParallel(function()
+						task_synchronize()
+						Antideath:PollDeath(true)
+					end)
+				end)
+			end
+			
+			local MainLoop; MainLoop = ResumptionLoop.Event:Connect(function()
+				if not Resume then MainLoop:Disconnect() return end
+				Antideath:PollDeath(true)
+				WorkspaceSignals()
+			end)
+			
+			function Sandbox:Refit()
+				Destroy()
+				Antideath:Refit()
+			end
+			
+		end
+		
+		
+		
+
+		
+		function Sandbox:GetInstance()
+			return LockedContainer
+		end
+		
+		function Sandbox:Destroy()
+			InstanceInternal.Inactive = true
+			for n, t in next, InstanceInternal.Indexed do
+				t.Parent = nil
+			end
+			Destroy()
+		end
+		
+		do
+			InstanceMeta.__index = function(self, i)
+				return InstanceInternal.Indexed.Set[i] or Sandbox[i]
+			end
+			InstanceMeta.__newindex = function(self, i, v)
+				for n, t in next, InstanceInternal.Indexed do
+					t[i] = v
+				end
+				NewIndex(i, v)
+				
+				
+				Events.ScriptChanged:Fire(i)
+			end
+		end
+		
+		for i, v in next, Events do
+			Sandbox[i] = v.Event
+		end
+		
+		return Proxy
+	end,
+	newMirage = function(ClassName)
+		local SandboxedInstance, DefaultInstance = Instance_new(ClassName), Instance_new(ClassName)
+
+		local Proxy = newproxy(true)
+		local InstanceMeta = getmetatable(Proxy)
+
+		local InstanceInternal = {
+			SpecialIndexes = {"function", "RBXScriptConnection"};
+			Inactive = false;
+			Indexed = {
+				Read = {};
+				Set = {};
+			};
+		}
+		
+		local Sandboxed, Events = {}, {} Events.ScriptChanged = Signal.new()
+		do --//Antideath
+			
+		end
+
+		local function ok()
+			local OldSandboxedInstance = SandboxedInstance
+			SandboxedInstance = Instance.new(ClassName)
+			
+			pcall(function()
+				MethodRoot.V4(SandboxedInstance, nil, function()
+					for i, v in next, InstanceInternal.Indexed.Set do
+						if i ~= "Parent" then
+							SandboxedInstance[i] = v
+						end
+					end
+					if ClassName == "MeshPart" then
+						SandboxedInstance:ApplyMesh(DefaultInstance)
+					end
+					
+					SandboxedInstance.Material = Enum.Material.SmoothPlastic
+					Instance.new("WrapLayer", SandboxedInstance).Name = ""
+					
+					MethodRoot.Hypernull(function()
+						SandboxedInstance.Parent = InstanceInternal.Indexed.Read.Parent
+					end)
+					
+					if ReplicationRemote then
+						ReplicationRemote:FireAllClients(SecurityKey, "MIRAGE", OldSandboxedInstance)
+					end
+				end)
+			end)
+		end
+
+		local MainLoop; MainLoop = RunService.Heartbeat:Connect(function()
+			if not Resume or InstanceInternal.Inactive then MainLoop:Disconnect() return end
+			ok()
+		end)
+		
+
+		do
+			
+			
+			InstanceMeta.__index = function(self, i)
+				return InstanceInternal.Indexed.Set[i] or Sandboxed[i]
+			end
+			InstanceMeta.__newindex = function(self, i, v)
+				for n, t in next, InstanceInternal.Indexed do
+					t[i] = v
+				end
+				Events.ScriptChanged:Fire(i)
+			end
+		end
+
+		if ClassName == "MeshPart" then
+			function Sandboxed:ApplyMesh(mesh) for i = 1, 2 do (i == 1 and DefaultInstance or SandboxedInstance):ApplyMesh(mesh) end end
+		end
+
+		function Sandboxed:GetInternal() return InstanceInternal end
+		function Sandboxed:GetInstance() return SandboxedInstance end
+
+		function Sandboxed:Destroy()
+			InstanceInternal.Inactive = true
+			if ReplicationRemote then
+				ReplicationRemote:FireAllClients(SecurityKey, "MIRAGE", SandboxedInstance)
+			end
+			SandboxedInstance:Destroy()
+		end
+
+		for i, v in next, Events do
+			Sandboxed[i] = v.Event
+		end
+
+		return Proxy
+	end,
+}, {__index = Instance})
+--//start of the Stuff
+
+local function radang(...)
+	local cx,cy,cz = ... cx=cx or 0 cy=cy or 0 cz=cz or 0
+	return CFrame.Angles(math.rad(cx), math.rad(cy), math.rad(cz))
+end
+
+local function Lerp(a, b, t)
+	return a + (b - a) * t
+end
+
+--//character
+local function NewBodypart(Ins, Parent)
+	local Reference = Ins:Clone()
+	local CloneProperties = {
+		MeshPart = {
+			"Reflectance";
+			"Material";
+			"Transparency";
+			"Color";
+			"Size";
+			"CanCollide";
+			"CanQuery";
+			"CanTouch";
+		};
+	}
+
+	local Class = Reference.ClassName
+	local Bodypart = Instance.Antideath(Class)
+	for ClassName, ClassProperties in CloneProperties do
+		if Reference:IsA(ClassName) then
+			for _, Property in ClassProperties do
+				Bodypart[Property] = Reference[Property]
+			end
+		end
+	end
+
+	if Reference:IsA("BasePart") then
+		if Reference:IsA("MeshPart") then
+			Bodypart:ApplyMesh(Reference)
+		end
+		Bodypart.Anchored = true
+		Bodypart.CFrame = Reference.CFrame
+		Bodypart.Parent = workspace.Terrain
+	end
+
+	return Bodypart
+end
+
+local function NewBodypart2(Ins, Parent)
+	local Reference = Ins:Clone()
+	local CloneProperties = {
+		MeshPart = {
+			"Reflectance";
+			"Material";
+			"Transparency";
+			"Color";
+			"Size";
+			"CanCollide";
+			"CanQuery";
+			"CanTouch";
+		};
+	}
+
+	local Class = Reference.ClassName
+	local Bodypart = Instance.newMirage(Class)
+	for ClassName, ClassProperties in CloneProperties do
+		if Reference:IsA(ClassName) then
+			for _, Property in ClassProperties do
+				Bodypart[Property] = Reference[Property]
+			end
+		end
+	end
+
+	if Reference:IsA("BasePart") then
+		if Reference:IsA("MeshPart") then
+			Bodypart:ApplyMesh(Reference)
+		end
+		Bodypart.Anchored = true
+		Bodypart.CFrame = Reference.CFrame
+		Bodypart.Parent = workspace.Terrain
+	end
+
+	return Bodypart
+end
+
+local function NewJoint(WeldData) --userdata sandbox only!!!
+	local Connections = {}
+	local function UpdateWeld(Property)
+		if not (WeldData.Part0 and WeldData.Part1) then return end
+
+		local Offset = (WeldData.Part0.CFrame * (WeldData.C0 or CFrame.new()) * (WeldData.C1 or CFrame.new()):Inverse())
+		if Property == "CFrame" and WeldData.Part1.CFrame ~= Offset then
+			WeldData.Part1.CFrame = Offset
+		end
+	end 
+
+	Connections.Part0 = WeldData.Part0.ScriptChanged:Connect(UpdateWeld)
+	Connections.Part1 = WeldData.Part1.ScriptChanged:Connect(UpdateWeld)
+	local WeldTable = setmetatable({},{
+		__index = function(_, i, v)
+			if i == "C0" or i == "C1" then
+				return WeldData[i] or CFrame.new()
+			end
+			return WeldData[i]
+		end;
+		__newindex = function(_, i, v)
+			WeldData[i] = v
+			if i == "C0" or i == "C1" then
+				pcall(UpdateWeld, "CFrame")
+			end
+		end;
+	})
+
+	function WeldTable:Disconnect()
+		for i, v in Connections do
+			v:Disconnect()
+		end
+	end
+
+	return WeldTable
+end
+
+local function NewLockedPart()
+	
+end
+
+local CharacterModel = Assets.char
+local Character = {
+	["Root"] = Instance.Antideath("Part");
+	["Head"] = NewBodypart(CharacterModel["Head"]); ["Torso"] = NewBodypart(CharacterModel["Torso"]);
+	["Left Arm"] = NewBodypart(CharacterModel["Left Arm"]); ["Right Arm"] = NewBodypart(CharacterModel["Right Arm"]);
+	["Left Leg"] = NewBodypart(CharacterModel["Left Leg"]); ["Right Leg"] = NewBodypart(CharacterModel["Right Leg"]);
+	["Crown"] = NewBodypart(CharacterModel["Crown"]);
+}
+
+local Root = Character.Root
+local Head, Torso = Character.Head, Character.Torso
+local LeftArm, RightArm = Character["Left Arm"], Character["Right Arm"]
+local LeftLeg, RightLeg = Character["Left Leg"], Character["Right Leg"]
+local Crown = Character.Crown
+
+local Joints = {
+	["RootJoint"] = NewJoint({Part0 = Root, Part1 = Torso, C0 = radang(-90, 180, 0),  C1 = radang(-90, 180, 0)});
+	["Neck"] = NewJoint({Part0 = Torso, Part1 = Head, C0 = CFrame.new(0, 1, 0) * radang(-90, 180, 0),  C1 = CFrame.new(0, -0.5, 0) * radang(-90, 180, 0)});
+	["Left Shoulder"] = NewJoint({Part0 = Torso, Part1 = LeftArm, C0 = CFrame.new(-1, 0.5, 0) * radang(0, -90, 0),  C1 = CFrame.new(0.5, 0.5, 0) * radang(0, -90, 0)});
+	["Right Shoulder"] = NewJoint({Part0 = Torso, Part1 = RightArm, C0 = CFrame.new(1, 0.5, 0) * radang(0, 90, 0),  C1 = CFrame.new(-0.5, 0.5, 0) * radang(0, 90, 0)});
+	["Left Hip"] = NewJoint({Part0 = Torso, Part1 = LeftLeg, C0 = CFrame.new(-1, -1, 0) * radang(0, -90, 0),  C1 = CFrame.new(-0.5, 1, 0) * radang(0, -90, 0)});
+	["Right Hip"] = NewJoint({Part0 = Torso, Part1 = RightLeg, C0 = CFrame.new(1, -1, 0) * radang(0, 90, 0),  C1 = CFrame.new(0.5, 1, 0) * radang(0, 90, 0)});
+	["Crown Weld"] = NewJoint({Part0 = Head, Part1 = Crown, C0 = CFrame.new(0, 1, 0)});
+}
+
+local RJ, NK = Joints.RootJoint, Joints.Neck
+local LS, RS = Joints["Left Shoulder"], Joints["Right Shoulder"]
+local LH, RH = Joints["Left Hip"], Joints["Right Hip"]
+local CW = Joints["Crown Weld"]
+
+local RJC0, NKC0 = RJ.C0, NK.C0;
+local LSC0, RSC0 = LS.C0, RS.C0;
+local LHC0, RHC0 = LH.C0, RH.C0;
+local CWC0 = CW.C0
+
+local InputRemoteID = KPF:GenerateUniqueString():sub(1, 29)
+local CameraRemoteID = KPF:GenerateUniqueString():sub(1, 29)
+local ReplicationRemoteID = KPF:GenerateUniqueString():sub(1, 29)
+
+InputRemote = Instance.Antideath("RemoteEvent") InputRemote.Name = InputRemoteID
+CameraRemote = Instance.Antideath("RemoteEvent") CameraRemote.Name = CameraRemoteID
+ReplicationRemote = Instance.Antideath("RemoteEvent") ReplicationRemote.Name = ReplicationRemoteID
+
+InputRemote.Parent = InsertService
+CameraRemote.Parent = InsertService
+ReplicationRemote.Parent = InsertService
+
+Root.CFrame = CFrame.new(0, 12, 0)
+
+coroutine.wrap(function()
+	while Resume do task.wait(1)
+		for i,v in Character do
+			--v:Refit()
+		end
+	end
+end)()
+
+
+local CharacterCFrame = Root.CFrame
+local CameraCFrame = CFrame.new()
+
+local CameraLook = CameraCFrame.Rotation
+
+local MouseCFrame = CFrame.identity
+
+local function PackRayResult(Result)
+	local Packed = {}
+	if Result then
+		for _, Index in next, {"Instance", "Position", "Distance", "Material", "Normal"} do
+			pcall(function()
+				Packed[Index] = Result[Index]
+			end)
+		end
+		return Packed
+	end
+	return nil
+end
+
+local Collision = {
+	RayParams = RaycastParams.new();
+	Raycast = function(self, Position, Direction, Distance, Ignore, FilterType)
+		local RayParams = self.RayParams
+		do
+			RayParams.FilterDescendantsInstances = Ignore or {}
+			RayParams.FilterType = FilterType or Enum.RaycastFilterType.Exclude
+			RayParams.RespectCanCollide = true
+		end
+
+		local StartPosition = Position
+		local EndPosition = Direction.Unit * Distance
+
+		return PackRayResult(workspace:Raycast(StartPosition, EndPosition, RayParams))
+	end,
+}
+
+local function GetIgnoreList()
+	local List = {}
+	for i, v in next, Character do
+		if typeof(v) == "userdata" then
+			table.insert(List, v:GetInstance())
+		else
+			table.insert(List, v)
+		end
+	end
+	return List
+end
+
+
+local Controller = {
+	HipHeight = 3;
+
+	AutoRotate = true;
+
+	Keys = {
+		W = false;
+		A = false;
+		S = false;
+		D = false;
+		Space = false;
+	};
+
+	Vec = {
+		X = 0;
+		Z = 0;
+	};
+
+	Velocity = Vector3.zero;
+	RotVelocity = Vector3.zero;
+	MovementIsGrounded = false;
+	InAir = false;
+	MovementState = "idle";
+
+	Move = function(CF)
+		Root.CFrame = CF
+		
+		local LimbCFrame = {}
+		for i, v in Character do
+			pcall(function()
+				LimbCFrame[i] = v.CFrame
+			end)
+		end
+		
+		local SentCFrame = CF * CFrame.new(0, 1.5, 0)
+		if ScriptSettings.Camera.FollowHead then
+			SentCFrame = Head.CFrame
+		end
+		
+		ReplicationRemote:FireAllClients(SecurityKey, "PLAYERCF", CF, LimbCFrame)
+		CameraRemote:FireClient(Player, SecurityKey, SentCFrame, {
+			IsServersided =  ScriptSettings.ServerMouse.Enabled;
+			IgnoreList = GetIgnoreList();
+		})
+	end,
+}
+
+
+local WishRotation = CFrame.identity
+local CharacterRotation = WishRotation
+do --Main Loop
+	local GroundRay = nil
+	local IsGrounded = false
+
+	local HasJumped = false
+	local LastOnGround = 0
+
+	local InputDirection = Vector3.zero
+	local MoveDirection = CFrame.identity
+
+	local function Accelerate(AccelDir, PrevVelocity, Friction, Accelerate, Max_Velocity, Flat, DeltaTime)
+		local ProjVel = PrevVelocity:Dot(AccelDir)
+		local AccelVel = Accelerate * DeltaTime
+
+		if (ProjVel + AccelVel > Max_Velocity) then
+			AccelVel = Max_Velocity - ProjVel
+		end
+
+		local Vel = (PrevVelocity + (AccelDir * AccelVel))
+		local FlatVel = Vector3.new(Vel.X, PrevVelocity.Y, Vel.Z)
+
+		if Flat then
+			return FlatVel
+		end
+
+		return Vel
+	end
+
+	local function ApplyFriction(AccelDir, PrevVelocity, Friction, AccelerateV, Flat, DeltaTime)
+		local Vel = PrevVelocity
+		local AddVel = Vector3.new(0, 0, 0)
+		if Flat then
+			Vel = Vector3.new(PrevVelocity.X, 0, PrevVelocity.Z)
+			AddVel = Vector3.new(0, PrevVelocity.Y, 0)
+		end
+
+		local speed = Vel.Magnitude
+		if (speed ~= 0) then
+			local drop = speed * Friction * DeltaTime
+			Vel *= math.max(speed - drop, 0) / speed
+		end
+
+		return Accelerate(AccelDir, Vel + AddVel, Friction, AccelerateV, 5e3, Flat, DeltaTime)
+	end
+
+	local Movement = {
+		FreeFall = function(AccelDir: Vector3, PrevVelocity: Vector3, DeltaTime)
+			return Accelerate(AccelDir, PrevVelocity, 6, 25, 5e3, true, DeltaTime)
+		end,
+
+		Flying = function(AccelDir, PrevVelocity, DeltaTime)
+			return ApplyFriction(AccelDir, PrevVelocity, 8, 1300, false, DeltaTime)
+		end,
+
+		Ground = function(AccelDir, PrevVelocity, DeltaTime)
+			return ApplyFriction(AccelDir, PrevVelocity, 17, 450, true, DeltaTime)
+		end,
+
+		Jump = function()
+			Controller.Move(Root.CFrame * CFrame.new(0, 0.1, 0))
+			Controller.Velocity = Vector3.new(Controller.Velocity.X, 50, Controller.Velocity.Z)
+		end,
+	}
+
+	local LerpedLerpTime = 0.2
+
+	local GravityForce = 0
+	local FallTime = 0
+	local MainLoop; MainLoop = RunService.Heartbeat:Connect(function(DeltaTime)
+		if not Resume then return MainLoop:Disconnect() end
+
+		local RayOffset = -math.min((Controller.Velocity.Y * DeltaTime * 60) / 20, 0)
+		do
+			Controller.Vec.Z = (Controller.Keys.S and 1 or 0) + (Controller.Keys.W and -1 or 0)
+			Controller.Vec.X = (Controller.Keys.D and 1 or 0) + (Controller.Keys.A and -1 or 0)
+
+			InputDirection = (Vector3.new(Controller.Vec.X, 0, Controller.Vec.Z).Unit) 
+			if InputDirection ~= InputDirection then
+				InputDirection = Vector3.zero
+			end
+
+			MoveDirection = (Controller.MovementIsGrounded and CameraLook.Rotation or CameraCFrame.Rotation)
+		end
+		local AccelDir = (MoveDirection * CFrame.new(InputDirection)).Position
+		CharacterCFrame = CharacterCFrame * CFrame.new(Controller.Velocity * DeltaTime)
+
+		local RayDistance = (Controller.HipHeight + 0.05) + RayOffset
+		local RayVecOffset = (Vector3.yAxis * RayOffset)
+
+		local RayData = {-Vector3.yAxis, RayDistance, GetIgnoreList()}
+
+		if Controller.MovementIsGrounded then
+			local MiddleRay = Collision:Raycast(Root.CFrame.Position + RayVecOffset, table.unpack(RayData))
+			local LeftRay = Collision:Raycast((Root.CFrame * CFrame.new(-1, 0, 0)).Position + RayVecOffset, table.unpack(RayData))
+			local RightRay = Collision:Raycast((Root.CFrame * CFrame.new(1, 0, 0)).Position + RayVecOffset, table.unpack(RayData))
+			GroundRay = MiddleRay or LeftRay or RightRay
+			IsGrounded = GroundRay ~= nil
+
+			local VelUnit = Controller.Velocity.Unit
+			if VelUnit ~= VelUnit  then
+				VelUnit = Vector3.zero
+			end
+
+			if IsGrounded == false then
+				Controller.Velocity += Vector3.new(0, -150 * DeltaTime, 0)
+				Controller.Velocity = Movement.FreeFall(AccelDir, Controller.Velocity, DeltaTime)
+			elseif IsGrounded == true then
+				LastOnGround = os.clock()
+				HasJumped = false
+
+				Controller.Velocity = Movement.Ground(AccelDir, Controller.Velocity, DeltaTime) * Vector3.new(1, 0, 1)
+				CharacterCFrame = CFrame.new(CharacterCFrame.X, GroundRay.Position.Y + Controller.HipHeight, CharacterCFrame.Z) * CharacterCFrame.Rotation
+			end
+
+			if Controller.Keys.Space then
+				local CoyoteTime = os.clock() - LastOnGround
+				if CoyoteTime < 0.185 and not HasJumped then
+					HasJumped = true
+					Movement.Jump()
+				end
+			end
+		else
+			Controller.Velocity = Movement.Flying(AccelDir, Controller.Velocity, DeltaTime)
+		end
+
+		if not Controller.MovementIsGrounded then
+			Controller.MovementState = (AccelDir.Magnitude > 0 and "move" or "idle")
+		elseif Controller.MovementIsGrounded then
+			if IsGrounded then
+				Controller.MovementState = (AccelDir.Magnitude > 0 and "move" or "idle")
+			else
+				Controller.MovementState = (Controller.Velocity.Y > 0 and "jump" or "fall")
+			end
+		end
+
+		for i, v in next, Character do
+			v.Velocity = Controller.Velocity
+		end
+
+		local LerpTime = 0.15
+		if Controller.MovementIsGrounded then
+			LerpTime = 0.2
+			if not IsGrounded then
+				LerpTime = 0.005
+			end
+		end
+		LerpedLerpTime = Lerp(LerpedLerpTime, LerpTime, math.min(0.5 * 60 * DeltaTime, 1))
+		if AccelDir.Magnitude > 0 and Controller.AutoRotate then
+			if Controller.MovementIsGrounded then
+				WishRotation = CFrame.lookAt(Root.CFrame.Position, Root.CFrame.Position + AccelDir).Rotation
+			else
+				WishRotation = CFrame.lookAt(Root.CFrame.Position, Root.CFrame.Position + AccelDir, CameraCFrame.UpVector:Lerp(Vector3.yAxis * math.sign(CameraCFrame.UpVector.Y), math.abs(CameraLook.RightVector:Dot(AccelDir)))).Rotation
+			end
+			CharacterRotation = CharacterRotation:Lerp(WishRotation, math.min(LerpedLerpTime * 60 * DeltaTime, 1))
+		end
+		Controller.Move(CharacterCFrame * CharacterRotation)
+	end)
+end
+
+local DisabledMotors = {}
+local function DisableMotors(Names)
+	for i, v in next, Names do
+		table.insert(DisabledMotors, v)
+	end
+end
+
+local function EnableMotors(Names)
+	for i, v in next, DisabledMotors do
+		if table.find(Names, v) then
+			DisabledMotors[i] = nil
+		end
+	end
+end
+
+local function GetAlpha(Name, t, DeltaTime)
+	if table.find(DisabledMotors, Name) then
+		return 0
+	end
+	return math.min(t * DeltaTime, 1)
+end
+
+do --Animations
+	local Siner = 0	
+	local CrownRotation = 0
+
+	local AnimationLoop; AnimationLoop = RunService.Heartbeat:Connect(function(DeltaTime)
+		if not Resume then return AnimationLoop:Disconnect() end
+
+		local DeltaTime60 = DeltaTime * 60
+		Siner = Siner + DeltaTime60
+
+		local level = 1
+		if AntideathSettings.Mode == "locked" then
+			level = 2
+		elseif AntideathSettings.Mode == "client" then
+			level = 3
+		end
+		CrownRotation = CrownRotation + DeltaTime60 * level
+
+		local ProjectedVelocity = Root.CFrame:VectorToObjectSpace(Controller.Velocity).Unit
+		if ProjectedVelocity ~= ProjectedVelocity then
+			ProjectedVelocity = Vector3.zero
+		end
+		local FVec = ProjectedVelocity
+		if Controller.MovementIsGrounded then
+			CW.C0 = CW.C0:Lerp(CWC0 * radang(0, CrownRotation % 360, 0), GetAlpha("CW", 0.2, DeltaTime60))
+		else
+			if Controller.MovementState == "move" then
+				RJ.C0 = RJ.C0:Lerp(RJC0 * CFrame.new(0, 0, 0.2 * math.cos(Siner / 20)) * radang((50 + 5 + 5 * math.sin(Siner / 20)) * -FVec.Z, 0, 1 * -math.cos(Siner / 20)), GetAlpha("RJ", 0.13, DeltaTime60))
+				NK.C0 = NK.C0:Lerp(NKC0 * CFrame.new(0, 0, 0) * radang((-22 + 3 + 3 * -math.cos(Siner / 20)) * -FVec.Z, 0, 0), GetAlpha("NK", 0.13, DeltaTime60))
+				LS.C0 = LS.C0:Lerp(LSC0 * CFrame.new(0, 0.2, 0) * radang(-15, 15, (48 - 5 + 5 * math.cos(Siner / 20)) + 1 * math.sin(Siner / 20)) * CFrame.new(0, -0.55, 0), GetAlpha("LS", 0.13, DeltaTime60))
+				RS.C0 = RS.C0:Lerp(RSC0 * CFrame.new(0, 0.2, 0) * radang(-15, -15, (-48 + 5 + 5 * -math.cos(Siner / 20)) + 1 * math.sin(Siner / 20)) * CFrame.new(0, -0.55, 0), GetAlpha("RS", 0.13, DeltaTime60))
+				LH.C0 = LH.C0:Lerp(LHC0 * radang(-1, 3, 5 + 5 * math.cos(Siner / 20) + 6 * -math.cos(Siner / 20)) * CFrame.new(0, 0, 0) * radang(0, 0, 30), GetAlpha("LH", 0.13, DeltaTime60))
+				RH.C0 = RH.C0:Lerp(RHC0 * radang(-1, -3, -5 + 5 * -math.cos(Siner / 20) + 10 + 8 * math.cos(Siner / 20)) * CFrame.new(0.5, 0.5 + 0.1 * math.sin(Siner / 40), 0) * radang(0, 0, -30), GetAlpha("RH", 0.13, DeltaTime60))
+			elseif Controller.MovementState == "idle" then
+				RJ.C0 = RJ.C0:Lerp(RJC0 * CFrame.new(0, 0, 0.2 * math.cos(Siner / 20)) * radang(10 + 4 * math.sin(Siner / 20), 0, 0), GetAlpha("RJ", 0.12, DeltaTime60))
+				NK.C0 = NK.C0:Lerp(NKC0 * CFrame.new(0, 0, 0) * radang(8 + 4 * -math.cos(Siner / 20)), GetAlpha("NK", 0.12, DeltaTime60))
+				LS.C0 = LS.C0:Lerp(LSC0 * CFrame.new(0.05 + 0.05 * -math.cos(Siner / 20), -0.1 + 0.1 * math.sin(Siner / 20), 0) * radang(-8 + 4 * math.cos(Siner / 20), 12 + 6 * -math.sin(Siner / 20), -3 + 3 * math.cos(Siner / 20)), GetAlpha("LS", 0.12, DeltaTime60))
+				RS.C0 = RS.C0:Lerp(RSC0 * CFrame.new(-0.05 + 0.05 * math.cos(Siner / 20), -0.1 + 0.1 * math.sin(Siner / 20), 0) * radang(-8 + 4 * math.cos(Siner / 20), -12 + 6 * math.sin(Siner / 20), -3 + 3 * -math.cos(Siner / 20)), GetAlpha("RS", 0.12, DeltaTime60))
+				LH.C0 = LH.C0:Lerp(LHC0 * CFrame.new(0, 0, 0) * radang(-3 - 0.5 + 0.5 * -math.sin(Siner / 20), 4 + 4 * -math.cos(Siner / 20), 8 + 5 * -math.cos(Siner / 20)), GetAlpha("LH", 0.12, DeltaTime60))
+				RH.C0 = RH.C0:Lerp(RHC0 * CFrame.new(0.55, 0.5 + 0.1 + 0.1 * -math.sin(Siner / 20), 0.125 - 0.02 * math.cos(Siner / 20)) * radang(-4 - 1 + 1 * math.sin(Siner / 20), -10 + 4 * math.cos(Siner / 20), -20 + 6 + 6 * math.cos(Siner / 20)), GetAlpha("RH", 0.12, DeltaTime60))
+			end
+			CW.C0 = CW.C0:Lerp(CWC0 * radang(7 * math.sin(Siner / 50), CrownRotation % 360, 7 * math.cos(Siner / 100)) * CFrame.new(0, 0.25 + 0.1 * -math.sin(Siner / 20), 0), GetAlpha("CW", 0.2, DeltaTime60))
+		end
+	end)
+end
+
+local MouseParams = RaycastParams.new()
+local function UpdateMouse(MouseData, PassedMCF)
+	pcall(function()
+		MouseParams.FilterDescendantsInstances = GetIgnoreList()
+	end)
+	if ScriptSettings.ServerMouse.Enabled then
+		local MouseRay = workspace:Raycast(MouseData.Origin, MouseData.Direction * MouseData.Distance, MouseParams)
+		MouseCFrame = MouseRay and CFrame.new(MouseRay.Position) or CFrame.new(MouseData.Direction * MouseData.Distance)
+	else
+		MouseCFrame = PassedMCF
+	end
+end
+
+local IsTeleporting = false
+local AttacksEnabled = false
+
+local function GetSmallestAxis(instance)
+	local Axis = 0
+	if instance:IsA("BasePart") then
+		Axis = math.min(instance.Size.X, instance.Size.Y, instance.Size.Z)
+	end
+	return Axis
+end
+
+local function GetBiggestAxis(instance)
+	local Axis = 0
+	if instance:IsA("BasePart") then
+		Axis = math.max(instance.Size.X, instance.Size.Y, instance.Size.Z)
+	end
+	return Axis
+end
+
+local function EvaluateInstanceIsMap(instance)
+	if GetSmallestAxis(instance) < 3 and not string.match(string.lower(instance.Name), "base") then
+		return false
+	end
+	if GetBiggestAxis(instance) > 40 then
+		if string.match(string.lower(instance.Name), "base") then
+			return true
+		end
+		if GetBiggestAxis(instance) > 250 then
+			return true
+		end
+		return false
+	end
+	return false
+end
+
+local function IsInstanceLatest(instance)
+	return instance.Parent == workspace or instance.Parent == workspace.Terrain
+end
+
+local function GetMainAncestor(instance)
+	local History = {}
+	local function Recurse(Parent)
+		table.insert(History, Parent)
+		if Parent == workspace or Parent == workspace.Terrain then
+			return Parent
+		end
+		return Recurse(Parent.Parent)
+	end
+	local Ancestory = Recurse(instance)
+	return Ancestory, History
+end
+
+local function FloorVec(vec)
+	return Vector3.new(math.floor(vec.X * 10) / 10, math.floor(vec.Y * 10) / 10, math.floor(vec.Z * 10) / 10)
+end
+
+local Decimate = {}
+
+local function EvaluateProperty(Part, Property)
+	if not Part:IsA("BasePart") then
+		return Part[Property]
+	end
+	if Property == "Size" then
+		return FloorVec(Part[Property])
+	end
+	if Property == "Color" then
+		return Part.BrickColor
+	end
+	if Property == "Transparency" then
+		return math.floor(Part.Transparency * 10) / 10
+	end
+	if Property == "MeshId" then
+		if Part:IsA("MeshPart") then
+			return Part.MeshId
+		end
+		local Mesh = Part:FindFirstChildOfClass("SpecialMesh")
+		if Mesh then
+			return Mesh.MeshId
+		end
+		return nil
+	end
+	return Part[Property]
+end
+
+local function AddPartToTable(Part)
+	if not Part:IsA("BasePart") then
+		return
+	end
+	
+	local Properties = {}
+	for i, v in next, {"Size", "Color", "Transparency", "Material"} do
+		Properties[v] = EvaluateProperty(Part, v)
+	end
+	
+	local MeshId = EvaluateProperty(Part, "MeshId")
+	if MeshId then
+		Properties["MeshId"] = Part.MeshId
+	end
+	
+	table.insert(Decimate, Properties)
+end
+
+local function GetPartInTable(Part)
+	if table.find(GetIgnoreList(), Part) then
+		return false
+	end
+	for _, d in next, Decimate do
+		local Length = 0
+		for _, _ in next, d do
+			Length = Length + 1
+		end
+		local Got = {}
+		for i, v in next, d do
+			pcall(function()
+				if v == EvaluateProperty(Part, i) then
+					table.insert(Got, i)
+				end
+			end)
+		end
+		if #Got >= (Length - 1) then
+			return true
+		end
+	end
+	return false
+end
+
+local Kills = {
+	Destroy = function(Instances)
+		MethodRoot.Hypernull(function()
+			for _, instance in next, Instances do
+				instance:Destroy()
+			end
+		end)
+	end,
+	Derender = function(Instances)
+		local DVPF = Instance.new("ViewportFrame")
+		local Parents = {}
+		for _, instance in next, Instances do
+			Parents[instance] = instance.Parent
+		end
+		MethodRoot.Hypernull(function()
+			DVPF.Parent = workspace
+			for _, instance in next, Instances do
+				instance.Parent = DVPF
+				instance.Parent = Parents[instance]
+			end
+			DVPF:Destroy()
+		end)
+		DVPF = nil
+	end,
+	TransparencySet = function(Instances)
+		MethodRoot.Hypernull(function()
+			for _, instance in next, Instances do
+				if instance:IsA("BasePart") then
+					instance.Transparency = 1
+				end
+			end
+		end)
+	end,
+}
+
+local KillTable = {}
+local function KillFunc(ToKill)
+	local Instances = {}
+	for _, Kill in next, ToKill do
+		local Cancel = false
+		local instance = Kill
+		
+		if instance and instance:IsA("Model") then
+			if instance:GetExtentsSize().Magnitude >= 200 then
+				instance = Kill
+			end
+		end
+		if instance and EvaluateInstanceIsMap(instance) then
+			Cancel = true
+		end
+		print(instance)
+		if table.find(GetIgnoreList(), instance) then
+			Cancel = true
+		end
+		if not Cancel then
+			Kills[ScriptSettings.Kill.Mode]({instance})
+			AddPartToTable(instance)
+		end
+	end
+end
+
+local LockedParams = RaycastParams.new()
+LockedParams.BruteForceAllSlow = true
+local HitboxParams = OverlapParams.new()
+HitboxParams.BruteForceAllSlow = true
+
+local AttackPositions = {}
+
+Penv(function()
+	local DecimateSignal = nil
+	RunService.Heartbeat:Connect(function()
+		local OldSignal = DecimateSignal
+		if not ScriptSettings.Decimate.Enabled then
+			return
+		end
+		
+		DecimateSignal = workspace.DescendantAdded:ConnectParallel(function(Added)
+			if not ScriptSettings.Decimate.Enabled then
+				return
+			end
+
+			if GetPartInTable(Added) then
+				table.insert(KillTable, Added)
+				if ScriptSettings.Decimate.Mode == "signal" then
+					task.defer(function()
+						task_synchronize()
+						Kills[ScriptSettings.Kill.Mode]({Added})
+					end)
+				end
+			end
+		end)
+		
+		if OldSignal then
+			OldSignal:Disconnect()
+		end
+	end)
+	
+	local KillLoop; KillLoop = ResumptionLoop.Event:Connect(function()
+		if not Resume then
+			return KillLoop:Disconnect()
+		end
+		if not ScriptSettings.Decimate.Enabled then
+			return
+		end
+		if ScriptSettings.Decimate.Mode == "loop" then
+			if #KillTable > 0 then
+				Kills[ScriptSettings.Kill.Mode](KillTable)
+			end
+		end
+	end)
+	
+	workspace.DescendantAdded:ConnectParallel(function(Added)
+		if not ScriptSettings.Decimate.Enabled then
+			return
+		end
+		
+		local Hitbox = {}
+		for i, v in next, AttackPositions do
+			local Check = workspace:GetPartBoundsInRadius(v, 5, HitboxParams)
+			local Index = table.find(Check, Added)
+			if Index then
+				table.insert(Hitbox, Check[Index])
+			end
+		end
+		
+
+		
+		if #Hitbox > 0 then
+			print("ok")
+			task_synchronize()
+			task.defer(function()
+				KillFunc(Hitbox)
+			end)
+		end
+		
+	end)
+end)
+
+
+
+local function LockedInstanceIgnoreList()
+	local list = {}
+	for i, v in workspace:GetDescendants() do
+		if v:IsA("BasePart") then
+			table.insert(list, v)
+		end
+	end
+	return list
+end
+
+local function ReconstructCharacter(CreateFunc, index)
+	local LimbNames = {}
+	local cfs = {}
+	for i, v in next, Character do
+		if i ~= "Root" then
+			v:Destroy()
+			table.insert(LimbNames, i)
+			cfs[i] = v.CFrame
+		end
+		Character[i] = nil
+	end
+	for i, v in next, LimbNames do
+		local m = v
+		if index then
+			m = index[v]
+		end
+		Character[v] = CreateFunc(m)
+		Character[v].CFrame = cfs[v]
+		Character[v].Parent = workspace.Terrain
+	end
+	local oldC0 = {}
+	for i, v in next, Joints do
+		oldC0[i] = v.C0
+	end
+	for i, v in next, Joints do
+		Joints[i] = nil
+	end
+	Character["Root"] = Instance.Antideath("Part");
+	Root = Character["Root"]
+
+	Head, Torso = Character.Head, Character.Torso
+	LeftArm, RightArm = Character["Left Arm"], Character["Right Arm"]
+	LeftLeg, RightLeg = Character["Left Leg"], Character["Right Leg"]
+	Crown = Character.Crown
+
+	Joints = {
+		["RootJoint"] = NewJoint({Part0 = Root, Part1 = Torso, C0 = radang(-90, 180, 0),  C1 = radang(-90, 180, 0)});
+		["Neck"] = NewJoint({Part0 = Torso, Part1 = Head, C0 = CFrame.new(0, 1, 0) * radang(-90, 180, 0),  C1 = CFrame.new(0, -0.5, 0) * radang(-90, 180, 0)});
+		["Left Shoulder"] = NewJoint({Part0 = Torso, Part1 = LeftArm, C0 = CFrame.new(-1, 0.5, 0) * radang(0, -90, 0),  C1 = CFrame.new(0.5, 0.5, 0) * radang(0, -90, 0)});
+		["Right Shoulder"] = NewJoint({Part0 = Torso, Part1 = RightArm, C0 = CFrame.new(1, 0.5, 0) * radang(0, 90, 0),  C1 = CFrame.new(-0.5, 0.5, 0) * radang(0, 90, 0)});
+		["Left Hip"] = NewJoint({Part0 = Torso, Part1 = LeftLeg, C0 = CFrame.new(-1, -1, 0) * radang(0, -90, 0),  C1 = CFrame.new(-0.5, 1, 0) * radang(0, -90, 0)});
+		["Right Hip"] = NewJoint({Part0 = Torso, Part1 = RightLeg, C0 = CFrame.new(1, -1, 0) * radang(0, 90, 0),  C1 = CFrame.new(0.5, 1, 0) * radang(0, 90, 0)});
+		["Crown Weld"] = NewJoint({Part0 = Head, Part1 = Crown, C0 = CFrame.new(0, 1, 0)});
+	}
+
+	RJ, NK = Joints.RootJoint, Joints.Neck
+	LS, RS = Joints["Left Shoulder"], Joints["Right Shoulder"]
+	LH, RH = Joints["Left Hip"], Joints["Right Hip"]
+	CW = Joints["Crown Weld"]
+
+	RJC0, NKC0 = RJ.C0, NK.C0;
+	LSC0, RSC0 = LS.C0, RS.C0;
+	LHC0, RHC0 = LH.C0, RH.C0;
+	CWC0 = CW.C0
+
+	for i, v in next, oldC0 do
+		Joints[i].C0 = v
+	end
+end
+
+
+local SixthSense = false
+local Aiming = false
+
+
+do --Input
+	local InputEvents = {
+		On = function(Key, IsDown, gpe)
+			if gpe then return end
+			if Controller.Keys[Key.Name] ~= nil then
+				Controller.Keys[Key.Name] = IsDown
+			end
+		end,
+
+		[Enum.UserInputType.MouseButton1] = function(IsDown, gpe) --attack
+			if gpe or not IsDown then	
+				return
+			end
+
+			if not AttacksEnabled then
+				return
+			end
+
+
+			local Hitbox = workspace:GetPartBoundsInRadius(MouseCFrame.Position, 5, HitboxParams)
+			local LockedDetection = workspace:Spherecast(MouseCFrame.Position + Vector3.new(0, 1023, 0), 1, Vector3.new(0, -1024, 0), LockedParams)
+			if pcall(function() local _=LockedDetection.Instance.Parent end) then
+				LockedDetection = nil
+			end
+			
+			table.insert(AttackPositions, MouseCFrame.Position)
+			--task.delay(1, function()
+				--table.remove(AttackPositions, table.find(AttackPositions, MouseCFrame.Position))
+			--end)
+			
+			ReplicationRemote:FireAllClients(SecurityKey, "CAMSHAKE", MouseCFrame.Position)
+			ReplicationRemote:FireAllClients(SecurityKey, "EFFECT", "Explosion", MouseCFrame)
+			KillFunc(Hitbox)
+			pcall(function()
+				workspace:BulkMoveTo({LockedDetection.Instance}, {CFrame.fromMatrix(Vector3.zero / Vector3.zero, Vector3.xAxis, Vector3.yAxis, Vector3.zAxis)})
+			end)
+		end,
+
+		[Enum.KeyCode.N] = function(IsDown, gpe)  --return to spawn
+			if gpe or not IsDown then
+				return
+			end
+
+			Controller.Velocity = Vector3.zero
+			CharacterCFrame = CFrame.new(0, 15, 0)
+		end,
+		
+		[Enum.KeyCode.M] = function(IsDown, gpe)  --mute
+			if gpe or not IsDown then
+				return
+			end
+
+			ScriptSettings.Song.Muted = not ScriptSettings.Song.Muted
+			local Volume = ScriptSettings.Song.Muted and 0 or 1.25
+			local String = ScriptSettings.Song.Muted and "muted" or "unmuted"
+			
+			ReplicationRemote:FireAllClients(SecurityKey, "SONG", {
+				Volume = Volume;
+			})
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "music "..String;
+				Duration = 2;
+			})
+		end,
+
+		[Enum.KeyCode.Z] = function(IsDown, gpe)  --Poop
+			if gpe then
+				return
+			end
+			
+			
+			if IsDown and not Aiming then
+				Aiming = true
+				ReplicationRemote:FireAllClients(SecurityKey, "EFFECT", "ZAttack")
+				DisableMotors({"RS"})
+				task.delay(1.75, function()
+					Aiming = false
+					ReplicationRemote:FireAllClients(SecurityKey, "EFFECT", "ZAttack")
+					EnableMotors({"RS"})
+				end)
+				coroutine_wrap(function()
+					while Aiming do
+						local DeltaTime = RunService.Heartbeat:Wait()
+						RS.C0 = RS.C0:Lerp(RSC0 * CFrame.new(0, 0, 0) * radang(0, 0, 165), GetAlpha("RSAttack", 0.2, DeltaTime * 60))
+					end
+				end)()
+			end
+			
+		end,
+
+		[Enum.KeyCode.B] = function(IsDown, gpe)  --clear tables
+			if gpe or not IsDown then
+				return
+			end
+			
+			table.clear(Decimate)
+			table.clear(KillTable)
+			
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "tables cleared";
+				Duration = 2;
+			})
+		end,
+
+		[Enum.KeyCode.T] = function(IsDown, gpe)  --enablle attacks
+			if gpe or not IsDown then
+				return
+			end
+			
+			AttacksEnabled = not AttacksEnabled
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "attacks enabled "..tostring(AttacksEnabled);
+				Duration = 2;
+			})
+		end,
+
+		[Enum.KeyCode.R] = function(IsDown, gpe)
+			if gpe then
+				return
+			end
+			SixthSense = not SixthSense
+			if SixthSense then
+				table.insert(DisabledMotors, "LS")
+			else
+				table.remove(DisabledMotors, table.find(DisabledMotors, "LS"))
+			end
+			coroutine.wrap(function()
+				while SixthSense do
+					local DeltaTime = RunService.Heartbeat:Wait()
+					LS.C0 = LS.C0:Lerp(LSC0 * CFrame.new() * radang(0, 0, -150), 0.2 * (DeltaTime * 60))
+				end
+			end)()
+			coroutine.wrap(function()
+				while SixthSense do
+					task.wait(5)
+					
+				end
+			end)()
+			ReplicationRemote:FireAllClients(SecurityKey, "EFFECT", "Replication")
+		end,
+
+		[Enum.KeyCode.G] = function(IsDown, gpe)
+			if not IsDown then
+				return
+			end
+			for i, v in next, Character do
+				v:Refit()
+			end
+		end,
+
+		[Enum.KeyCode.K] = function(IsDown, gpe, ModifierData)  --stop script
+			if not IsDown or gpe or not ModifierData.Shift then
+				return
+			end
+			
+			table.clear(Decimate)
+			table.clear(KillTable)
+			
+			InputRemote:FireClient(Player, SecurityKey, "STOP")
+			ReplicationRemote:FireAllClients(SecurityKey, "STOP")
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "script stopped";
+				Duration = 2;
+			})
+			Resume = false
+			for i, v in next, Character do
+				pcall(function()
+					v:DisconnectSignals()
+				end)
+			end
+			Player:LoadCharacter()
+			task.wait(0.25)
+			Player:LoadCharacter()
+		end,
+
+		[Enum.KeyCode.Minus] = function(IsDown, gpe)  --server mouse
+			if gpe or not IsDown then
+				return
+			end
+
+			ScriptSettings.Camera.FollowHead = not ScriptSettings.Camera.FollowHead
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "camera follows head "..tostring(ScriptSettings.Camera.FollowHead);
+				Duration = 2;
+			})
+		end,
+
+		[Enum.KeyCode.Equals] = function(IsDown, gpe)  --server mouse
+			if gpe or not IsDown then
+				return
+			end
+
+			ScriptSettings.Camera.Lerp = not ScriptSettings.Camera.Lerp
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "camera lerped "..tostring(ScriptSettings.Camera.Lerp);
+				Duration = 2;
+			})
+			InputRemote:FireClient(Player, SecurityKey, "CAMERA", {
+				Lerped = ScriptSettings.Camera.Lerp;
+			})
+		end,
+
+		[Enum.KeyCode.One] = function(IsDown, gpe)  --server mouse
+			if gpe or not IsDown then
+				return
+			end
+
+			ScriptSettings.ServerMouse.Enabled = not ScriptSettings.ServerMouse.Enabled
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "server mouse "..tostring(ScriptSettings.ServerMouse.Enabled);
+				Duration = 2;
+			})
+		end,
+
+		[Enum.KeyCode.Two] = function(IsDown, gpe)  --attack mode switch
+			if gpe or not IsDown then
+				return
+			end
+
+			local Cycle = {}
+			for i, _ in next, Kills do
+				table.insert(Cycle, i)
+			end
+
+			local CurrentMode = ScriptSettings.Kill.Mode
+			local New = (table.find(Cycle, CurrentMode) % #Cycle) + 1
+
+			ScriptSettings.Kill.Mode = Cycle[New]
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "attack mode "..Cycle[New];
+				Duration = 2;
+			})
+		end,
+
+		[Enum.KeyCode.Three] = function(IsDown, gpe)  --use decimate
+			if gpe or not IsDown then
+				return
+			end
+
+			ScriptSettings.Decimate.Enabled = not ScriptSettings.Decimate.Enabled
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = "use decimate "..tostring(ScriptSettings.Decimate.Enabled);
+				Duration = 2;
+			})
+		end,
+
+		[Enum.KeyCode.Four] = function(IsDown, gpe)  --locked ad
+			if gpe or not IsDown then
+				return
+			end
+			ScriptSettings.Decimate.Mode = ScriptSettings.Decimate.Mode ~= "signal" and "signal" or "loop"
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = `decimate mode set to {ScriptSettings.Decimate.Mode}`;
+				Duration = 2;
+			})
+		end,
+		
+		[Enum.KeyCode.Five] = function(IsDown, gpe)  --attack notification
+			if gpe or not IsDown then
+				return
+			end
+			ScriptSettings.AttackNotification.Enabled = not ScriptSettings.AttackNotification.Enabled
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = `attack notifications {ScriptSettings.AttackNotification.Enabled}`;
+				Duration = 2;
+			})
+		end,
+		
+		[Enum.KeyCode.KeypadZero] = function(IsDown, gpe)  --switch sn deoth
+			if gpe or not IsDown then
+				return
+			end
+			if not Resume then
+				return
+			end
+			local Alternates = {
+				10;
+				80;
+				150;
+				250;
+				500;
+				1000;
+				2000;
+			}
+
+			local Pos = table.find(Alternates, AntideathSettings.Supernull.Depth)
+			AntideathSettings.Supernull.Depth = Alternates[(Pos % #Alternates) + 1]
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = `sn depth set to {AntideathSettings.Supernull.Depth}`;
+				Duration = 2;
+			})
+		end,
+		
+
+		[Enum.KeyCode.KeypadOne] = function(IsDown, gpe)  --default ad
+			if gpe or not IsDown then
+				return
+			end
+			local OldMode = AntideathSettings.Mode
+			AntideathSettings.Mode = "normal"
+
+			if OldMode == AntideathSettings.Mode then
+				return
+			end
+
+			ReconstructCharacter(NewBodypart, CharacterModel)
+			ReplicationRemote:FireAllClients(SecurityKey, "SONG", {
+				SoundId = "rbxassetid://17153948609";
+				TimePosition = 0;
+			})
+			ReplicationRemote:FireAllClients(SecurityKey, "COLOR", Color3.fromRGB(98, 138, 179), Color3.fromRGB(0, 0, 255))
+		end,
+
+		[Enum.KeyCode.KeypadTwo] = function(IsDown, gpe)  --locked ad
+			if gpe or not IsDown then
+				return
+			end
+			local OldMode = AntideathSettings.Mode
+			AntideathSettings.Mode = "locked"
+
+			if OldMode == AntideathSettings.Mode then
+				return
+			end
+
+			ReconstructCharacter(Instance.newLocked)
+			ReplicationRemote:FireAllClients(SecurityKey, "SONG", {
+				SoundId = "rbxassetid://17466358087";
+				TimePosition = 0;
+			})
+			ReplicationRemote:FireAllClients(SecurityKey, "COLOR", Color3.fromRGB(179, 95, 95), Color3.fromRGB(255, 0, 0))
+		end,
+		
+		[Enum.KeyCode.KeypadThree] = function(IsDown, gpe)  --green fn
+			if gpe or not IsDown then
+				return
+			end
+			local OldMode = AntideathSettings.Mode
+			AntideathSettings.Mode = "client"
+
+			if OldMode == AntideathSettings.Mode then
+				return
+			end
+
+			ReconstructCharacter(NewBodypart2, Assets.cchar)
+			ReplicationRemote:FireAllClients(SecurityKey, "SONG", {
+				SoundId = "rbxassetid://17546928949";
+				TimePosition = 0;
+			})
+			ReplicationRemote:FireAllClients(SecurityKey, "COLOR", Color3.fromRGB(109, 179, 97), Color3.fromRGB(0, 255, 0))
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = `Green Fuck Nigga Enabled`;
+				Duration = 2;
+			})
+		end,
+		
+
+		[Enum.KeyCode.KeypadFive] = function(IsDown, gpe)  --locked ad
+			if gpe or not IsDown then
+				return
+			end
+			AntideathSettings.Locked.Mode = AntideathSettings.Locked.Mode ~= "permlock" and "permlock" or "normal"
+			for i, v in next, Character do
+				v:Refit()
+			end
+			InputRemote:FireClient(Player, SecurityKey, "NOTIFY", {
+				Title = "bluesteel";
+				Text = `locked mode set to {AntideathSettings.Locked.Mode}`;
+				Duration = 2;
+			})
+		end,
+
+	}
+
+	InputRemote.OnServerEvent:Connect(function(PlayerFired, PassedSecurity, MouseData, KeyCode, IsDown, gpe, ModifierData)
+		if PassedSecurity ~= SecurityKey or PlayerFired ~= Player then
+			if RunService:IsStudio() then
+				warn("remote did not pass because the security check failed", {
+					PassedSecurity = SecurityKey;
+					PlayerFired = Player;
+				})
+			end
+			return
+		end
+		if Resume then
+			local KeyEvent = InputEvents[KeyCode]
+			if KeyEvent then
+				KeyEvent(IsDown, gpe, ModifierData)
+			end
+			UpdateMouse(MouseData[1], MouseData[2])
+			InputEvents.On(KeyCode, IsDown, gpe, ModifierData)
+		end
+	end)
+end
+
+do --Camera
+	CameraRemote.OnServerEvent:Connect(function(PlayerFired, PassedSecurity, CameraCF, MouseData, PassedMCF)
+		if PassedSecurity ~= SecurityKey or PlayerFired ~= Player then
+			if RunService:IsStudio() then
+				warn("remote did not pass because the security check failed", {
+					PassedSecurity = SecurityKey;
+					PlayerFired = Player;
+				})
+			end
+			return
+		end
+		if not Resume then
+			return
+		end
+		local CX, CY, CZ = CameraCF:ToOrientation()
+		CameraCFrame = CameraCF
+		CameraLook = CFrame.Angles(0, CY, 0)
+		
+		UpdateMouse(MouseData, PassedMCF)
+	end)
+end
+
+local ClientCode = [==[script.Disabled = true
+task.defer(script.Destroy, script)
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local InsertService = game:GetService("InsertService")
+local StarterGui = game:GetService("StarterGui")
+
+local Player = Players.LocalPlayer
+
+repeat task.wait() until script:GetAttribute("Desync")
+local StartTime = script:GetAttribute("Desync")
+
+local SecurityKey = script:GetAttribute("SecurityKey")
+local InputRemoteID = script:GetAttribute("InputRemoteID")
+local CameraRemoteID = script:GetAttribute("CameraRemoteID")
+local ReplicationRemoteID = script:GetAttribute("ReplicationRemoteID")	
+
+local Resume = true;
+
+local function ValidateRemote(instance)
+	if instance:IsA("RemoteEvent") then
+		return instance
+	end
+	return nil
+end
+
+local function CheckRemote(Name)
+	local Remote = nil
+	for i, v in next, InsertService:GetChildren() do
+		if ValidateRemote(v) and v.Name == Name then
+			Remote = v
+		end
+	end
+	return Remote
+end
+
+local function RemoteWrapper(Name)
+	local Proxy = newproxy(true)
+	local Metatable = getmetatable(Proxy)
+
+	local BaseEvent = Instance.new("BindableEvent")
+
+	local OnClientEvent = nil
+	local RemoteBase = {}
+	local Remote = CheckRemote(Name)
+	local ChildAdded; ChildAdded = InsertService.ChildAdded:Connect(function(NewRemote)
+		if not Resume then ChildAdded:Disconnect() return end
+		Remote = CheckRemote(Name)
+		if Remote then
+			if OnClientEvent then
+				OnClientEvent:Disconnect()
+			end
+			OnClientEvent = Remote.OnClientEvent:Connect(function(...)
+				if not Resume then OnClientEvent:Disconnect() return end
+				BaseEvent:Fire(...)
+			end)
+		end
+	end)
+	if Remote then
+		OnClientEvent = Remote.OnClientEvent:Connect(function(...)
+			if not Resume then OnClientEvent:Disconnect() return end
+			BaseEvent:Fire(...)
+		end)
+	end
+
+	do
+		RemoteBase.FireServer = function(self, ...)
+			if not Resume then return end
+			if Remote then
+				Remote:FireServer(...)
+			end
+		end
+		RemoteBase.OnClientEvent = BaseEvent.Event
+
+		Metatable.__index = function(self, i)
+			if typeof(RemoteBase[i]) == "function" then
+				return function(_, ...)
+					Remote[i](Remote, ...)
+				end
+			end
+			return RemoteBase[i]
+		end
+
+
+		Metatable.__newindex = function(self, i, v)
+			return
+		end
+	end
+
+	return Proxy
+end
+
+local Tasks = {}
+local function Ratelimit(n, t)
+	if not Tasks[n] then
+		Tasks[n] = {os.clock(), 0}
+	end
+	if Tasks[n][2] + t < os.clock() then
+		Tasks[n][2] = os.clock()
+		return true
+	end
+	return false
+end
+
+local InputRemote = RemoteWrapper(InputRemoteID)
+local CameraRemote = RemoteWrapper(CameraRemoteID)
+local ReplicationRemote = RemoteWrapper(ReplicationRemoteID)
+
+--//Camera
+local Camera = Instance.new("Camera")
+Camera.Parent = workspace.Terrain
+workspace.CurrentCamera = Camera
+
+local Zoom = 15
+local zoomSensitivityCurvature = 0.16
+
+local function Lerp(num, goal, i)
+	return num + (goal - num) * i 
+end
+
+local function GetZoom(Z, CurrentZoom) 
+	return CurrentZoom + -Z * (1 + CurrentZoom * zoomSensitivityCurvature)
+end
+
+local MouseParams = RaycastParams.new()
+local function GetMouse()
+	local MouseLocation = UIS:GetMouseLocation()
+	local MouseRayData = Camera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+	local Dist = 1e4
+	local Orig = MouseRayData.Origin
+	local Dir = MouseRayData.Direction
+
+	local MouseRay = workspace:Raycast(Orig, Dir.Unit * Dist, MouseParams)
+	local Pos = (CFrame.new(Orig) * CFrame.new(Dir * Dist)).Position
+	if MouseRay then
+		Pos = MouseRay.Position
+	end
+
+	return {
+		Distance = Dist; Origin = Orig; Direction = Dir
+	}, CFrame.new(Pos)
+end
+
+local ClientSettings = {
+	Camera = {
+		Lerped = false;
+	}
+}
+
+do
+	local CameraTransform = CFrame.identity
+	local CameraOrigin = Vector3.new()
+	local CameraRotationVector = Vector3.new()
+	
+	local LerpedZoom = Zoom
+	
+	local LerpedOrigin = Vector3.new()
+	
+	local CameraCFrame = CFrame.new()
+	
+	local CamshakeOffset = CFrame.new()
+	local CamshakeIntensity = 0
+	
+	local MouseLocation = Vector2.zero
+	local MouseRayData = workspace.CurrentCamera:ViewportPointToRay(0, 0)
+	local function UpdateValues()
+		Camera.CameraType = "Scriptable" Camera.FieldOfView = 70
+		Camera.Name = Random.new():NextNumber()
+	end
+	local function GetCameraShake(DeltaTime)
+		local DecayFactor = math.exp(-DeltaTime * math.log(2) * 10)
+		local ShakeTable = {
+			X = Random.new():NextNumber(-2, 2) * CamshakeIntensity;
+			Y = Random.new():NextNumber(-2, 2) * CamshakeIntensity;
+			AY = math.rad(Random.new():NextNumber(-4, 4) * CamshakeIntensity);
+			AZ = math.rad(Random.new():NextNumber(-4, 4) * CamshakeIntensity);
+		}
+
+		CamshakeIntensity = math.max(CamshakeIntensity * DecayFactor, 0)
+		CamshakeOffset = CFrame.new(ShakeTable.X, ShakeTable.Y, 0) * CFrame.Angles(0, ShakeTable.AY, ShakeTable.AZ)
+		return CamshakeOffset
+	end
+	
+	local function GetZoom(DeltaTime)
+		LerpedZoom = Lerp(LerpedZoom, Zoom, math.min(0.25 * DeltaTime * 60, 1))
+		return LerpedZoom
+	end
+	
+	local CameraLoop; CameraLoop = RunService.PreRender:Connect(function(DeltaTime)
+		if not Resume then CameraLoop:Disconnect() return end
+		local MouseDelta = UIS:GetMouseDelta()		
+		
+		LerpedOrigin = LerpedOrigin:Lerp(CameraOrigin, math.min(1, 0.3 * DeltaTime * 60))
+		
+		local CameraFocus = CameraOrigin
+		if ClientSettings.Camera.Lerped then
+			CameraFocus = LerpedOrigin
+		end
+		
+		local MouseBehaviour = UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) and Enum.MouseBehavior.LockCurrentPosition or Enum.MouseBehavior.Default
+		UIS.MouseBehavior = MouseBehaviour
+		
+		local ZOffset = GetZoom(DeltaTime)
+		CameraRotationVector = CameraRotationVector + Vector3.new(MouseDelta.X * math.sign(CameraCFrame.UpVector.Y), MouseDelta.Y, 0) * math.rad(0.25)
+		
+		local CameraRotationCFrame = CFrame.Angles(0, -CameraRotationVector.X, 0) * CFrame.Angles(-CameraRotationVector.Y, 0, 0)
+		CameraCFrame = (CameraRotationCFrame + CameraFocus + CameraRotationCFrame * Vector3.new(0, 0, ZOffset)) * GetCameraShake(DeltaTime)
+		
+		Camera.CFrame = CameraCFrame
+		UpdateValues()
+		if Ratelimit("Camera", 1/20) then
+			CameraRemote:FireServer(SecurityKey, CameraCFrame, GetMouse())
+		end
+	end)
+	
+	CameraRemote.OnClientEvent:Connect(function(PassedSecurity, RecievedCFrame, MouseData)
+		if Resume and (PassedSecurity ~= SecurityKey) then
+			if RunService:IsStudio() then
+				warn("remote did not pass because the security check failed", {
+					PassedSecurity = SecurityKey;
+				})
+			end
+			return
+		end
+		local IgnoreList = MouseData.IgnoreList
+		table.insert(IgnoreList, workspace.CurrentCamera)
+		
+		CameraOrigin = RecievedCFrame.Position
+		MouseParams.FilterDescendantsInstances = IgnoreList
+	end)
+	
+	ReplicationRemote.OnClientEvent:Connect(function(PassedSecurity, Type, Position)
+		if Type == "CAMSHAKE" then
+			local Distance = 1 / ((CameraCFrame.Position - Position).Magnitude / 25)
+			CamshakeIntensity = CamshakeIntensity + (0.5 * math.min(Distance, 1.5))
+		end
+	end)
+end
+
+
+
+--//Input
+local InputEvents = {
+	[Enum.KeyCode.E] = function()
+		print("thx")
+	end,
+}
+
+local function Input(KeyCode, IsDown, gpe)
+	local KeyEvent = InputEvents[KeyCode]
+	if KeyEvent then
+		KeyEvent(IsDown, gpe)
+	end
+	local ModifierData = {
+		Shift = UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift);
+		Control = UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.RightControl);
+		Alt = UIS:IsKeyDown(Enum.KeyCode.LeftAlt) or UIS:IsKeyDown(Enum.KeyCode.RightAlt);
+	}
+	InputRemote:FireServer(SecurityKey, {GetMouse()}, KeyCode, IsDown, gpe, ModifierData)
+end
+
+for i, v in next, {UIS.InputBegan, UIS.InputEnded} do
+	local IsDown = i == 1
+	v:Connect(function(InputObject, gpe)
+		local Button = InputObject.KeyCode
+		if Button == Enum.KeyCode.Unknown then
+			Button = InputObject.UserInputType
+		end
+		Input(Button, IsDown, gpe)
+	end)
+end
+
+UIS.InputChanged:Connect(function(InputObject, gpe)
+	local InputType = InputObject.UserInputType.Name
+	if InputType == "MouseWheel" then
+		Zoom = math.max(GetZoom(InputObject.Position.Z, Zoom), 0)
+	end
+end)
+
+local Requests = {
+	STOP = function()
+		Resume = false
+		UIS.MouseBehavior = Enum.MouseBehavior.Default
+		Camera:Destroy()
+	end,
+	
+	NOTIFY = function(...)
+		StarterGui:SetCore("SendNotification", ...)
+	end,
+	
+	CAMERA = function(Data)
+		for i, v in next, Data do
+			ClientSettings.Camera[i] = v
+		end
+	end,
+}
+
+InputRemote.OnClientEvent:Connect(function(PassedSecurity, Request, ...)
+	if Resume and (PassedSecurity ~= SecurityKey) then
+		if RunService:IsStudio() then
+			warn("remote did not pass because the security check failed", {
+				PassedSecurity = SecurityKey;
+			})
+		end
+		return
+	end
+	local RequestFunction = Requests[Request]
+	if RequestFunction then
+		RequestFunction(...)
+	end
+end)]==]
+
+--[[
+
+local plzzz = script:GetAttribute("Owner")
+local Player = nil
+for i, v in pairs(game:GetService("Players"):GetPlayers()) do
+if v.UserId == plzzz then
+Player = v
+end
+end
+
+print(Player)
+
+]]
+
+local ReplicationCode = [==[
+script.Disabled = true
+script.Parent = nil
+
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+
+local Dependencies = {
+	effects = {
+		Shield = {};
+		Daze = {};
+	};
+};
+
+local function WaitForDependencies(Parent, LoopThrough)
+	local Returned = nil
+	for Index, Value in next, LoopThrough do
+		warn("waiting for", Index, "in", Parent)
+		local Found = Parent:WaitForChild(Index)
+		Returned = Found
+		warn("got", Index)
+		if typeof(Value) == "table" then
+			for Index2, Value2 in next, Value do
+				WaitForDependencies(Found, Value2)
+			end
+		end
+	end
+	return Returned
+end
+
+local DependencyParent = Player
+local Dependencies = WaitForDependencies(DependencyParent, Dependencies)
+task.wait()
+
+local Effects = DependencyParent:WaitForChild("effects"):Clone()
+Effects.Parent = nil
+
+Dependencies:Destroy()
+script:Destroy()
+
+local InsertService = game:GetService("InsertService")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+
+local Resume = true
+
+local Tasks = {}
+local function Ratelimit(n, t)
+	if not Tasks[n] then
+		Tasks[n] = {os.clock(), 0}
+	end
+	if Tasks[n][2] + t < os.clock() then
+		Tasks[n][2] = os.clock()
+		return true, Tasks[n][1]
+	end
+	return false, Tasks[n][1]
+end
+
+local function WaitForAttribute(Name)
+	local Attribute = script:GetAttribute(Name)
+	while not Attribute do
+		Attribute = script:GetAttribute(Name)
+		if Attribute then
+			break
+		end
+		script.AttributeChanged:Wait()
+	end
+	return Attribute
+end
+
+local function CheckRemote(Name)
+	local Remote = nil
+	for i, v in next, InsertService:GetChildren() do
+		if v:IsA("BaseRemoteEvent") and v.Name == Name then
+			Remote = v
+		end
+	end
+	return Remote
+end
+
+local function RemoteWrapper(Name)
+	local Proxy = newproxy(true)
+	local Metatable = getmetatable(Proxy)
+
+	local OnClientEvent = nil
+	local RemoteBase = {}
+
+	local BaseEvent = Instance.new("BindableEvent")
+	local Remote = nil
+
+	local function SetRemote()
+		local NewRemote = CheckRemote(Name)
+		if Remote == NewRemote then
+			return
+		end
+		Remote = NewRemote
+
+		if OnClientEvent then
+			OnClientEvent:Disconnect()
+		end
+
+		OnClientEvent = Remote.OnClientEvent:Connect(function(...)
+			if not Resume then
+				return OnClientEvent:Disconnect()
+			end
+			BaseEvent:Fire(...)
+		end)
+	end
+
+	local ChildAdded; ChildAdded = InsertService.ChildAdded:Connect(function(NewRemote)
+		if not Resume then
+			return ChildAdded:Disconnect()
+		end
+		SetRemote()
+	end)
+	SetRemote()
+
+	do
+		RemoteBase.FireServer = function(self, ...)
+			if not Resume then
+				return
+			end
+			if Remote then
+				Remote:FireServer(...)
+			end
+		end
+		RemoteBase.OnClientEvent = BaseEvent.Event
+
+		Metatable.__index = function(self, i)
+			if not Resume then
+				return warn("request voided")
+			end
+
+			if typeof(RemoteBase[i]) == "function" then
+				return function(_, ...)
+					Remote[i](Remote, ...)
+				end
+			end
+			return RemoteBase[i]
+		end
+
+		Metatable.__newindex = function(self, i, v)
+			return
+		end
+	end
+
+	return Proxy
+end
+
+local function PlaySoundAtPosition(Data)
+	local Container = Instance.new("PartOperation")
+	Container.CFrame = Data.CFrame or CFrame.identity
+	
+	local Sound = Instance.new("Sound")
+	for Index, Value in next, Data do
+		pcall(function()
+			Sound[Index] = Value
+		end)
+	end
+	Sound.Parent = Container
+	
+	Sound.PlayOnRemove = true
+	Container.Parent = SoundService
+	Container:Destroy()
+end
+
+local Owner = Players:GetPlayerByUserId(WaitForAttribute("OWN"));
+
+local CameraRemote = RemoteWrapper(WaitForAttribute("CMR"));
+local InputRemote = RemoteWrapper(WaitForAttribute("INR"));
+local ReplicationRemote = RemoteWrapper(WaitForAttribute("REP"));
+
+local Shield = Effects:WaitForChild("Shield");
+local Daze = Effects:WaitForChild("Daze");
+local Whimsical = Effects:WaitForChild("Whimsical");
+
+local function Lerp(a, b, t)
+	return a + (b - a) * t
+end
+
+local function ExpAlpha(t, DeltaTime)
+	return 1 - math.pow(0.5, DeltaTime * t)
+end
+
+local function FastTween(...)
+	local Tween = TweenService:Create(...)
+	Tween:Play()
+	return Tween
+end
+
+local function CreateVignette()
+	local NewVignette = Instance.new("ScreenGui")
+	NewVignette.IgnoreGuiInset = true
+	
+	local Image = Instance.new("ImageLabel", NewVignette)
+	Image.Image = "http://www.roblox.com/asset/?id=15331975250"
+	Image.Size = UDim2.fromScale(1, 1)
+	Image.BackgroundTransparency = 1
+	
+	return NewVignette, Image
+end
+
+local ChatBillboard = Instance.new("BillboardGui")
+local ChatText = Instance.new("TextLabel")
+local Stroke = Instance.new("UIStroke")
+
+ChatText.Parent = ChatBillboard
+Stroke.Parent = ChatText
+
+ChatBillboard.Size = UDim2.fromScale(1e3, 1)
+ChatBillboard.StudsOffsetWorldSpace = Vector3.new(0, 1.5, 0)
+ChatBillboard.LightInfluence = 0
+ChatBillboard.Adornee = workspace.Terrain
+
+ChatText.Size = UDim2.fromScale(1, 1)
+ChatText.TextColor3 = Color3.new(1, 1, 1)
+ChatText.TextScaled = true
+ChatText.BackgroundTransparency = 1
+ChatText.Name = "C"
+
+Stroke.Color = Color3.fromRGB(98, 37, 209)
+Stroke.Thickness = 3
+Stroke.LineJoinMode = Enum.LineJoinMode.Miter
+Stroke.Name = "S"
+
+ChatText.Font = Enum.Font.Code
+
+local CameraCFrame = CFrame.identity
+
+local RootCFrame = CFrame.identity
+local HeadCFrame = CFrame.identity
+
+local Siner = 0
+local StarSines = {
+	0;
+	0;
+	0;
+}
+
+local LerpedCFrames = {
+	RootCFrame;
+	RootCFrame;
+	RootCFrame;
+}
+
+local ParryActive = false
+local ParryUpdate = nil
+local ParryShield = nil
+
+local WhimsicalActive = false
+local WhimsicalStars = {
+	Primary = {};
+	Secondary = {};
+	Particles = {};
+	Trails = {};	
+};
+
+local function AddStar(Index, Scale)
+	local NewStar = Whimsical:Clone()
+	NewStar:ScaleTo(Scale)
+
+	local Primary = NewStar.Star
+	local Secondary = NewStar.Inner
+
+	Primary.CFrame = CFrame.identity
+	Secondary.CFrame = CFrame.identity
+
+	WhimsicalStars[Index] = NewStar
+
+	WhimsicalStars.Primary[Index] = Primary
+	WhimsicalStars.Secondary[Index] = Secondary
+	WhimsicalStars.Particles[Index] = Primary.FlareFireAttachment.FlareParticles
+	WhimsicalStars.Trails[Index] = Primary.Trail
+	
+	return NewStar
+end
+
+local Effects = {
+	Parry = function(Active)
+		ParryActive = Active
+		if Active then
+			if ParryShield then
+				ParryShield:Destroy()
+				ParryShield = nil
+			end
+			
+			local NewShield = Shield:Clone()
+			NewShield.Transparency = 1
+			NewShield.Anchored = true
+			
+			ParryShield = NewShield
+			NewShield.Parent = workspace.Terrain
+		else
+			if ParryShield then
+				ParryShield:Destroy()
+				ParryShield = nil
+			end
+		end
+	end,	
+	ParryTrigger = function()
+		local NewVignette, Image = CreateVignette()
+		
+		local Distance = (workspace.CurrentCamera.CFrame.Position - RootCFrame.Position).Magnitude / 2
+		if Player == Owner then
+			Distance = 1
+		end
+		
+		Image.ImageColor3 = Color3.fromRGB(145, 81, 197)
+		Image.ImageTransparency = math.max(0, 1 - (1 / (Distance / 2)))
+		FastTween(Image, TweenInfo.new(1), {
+			ImageTransparency = 1;
+		}).Completed:Connect(function()
+			NewVignette:Destroy()
+		end)
+		
+		NewVignette.Parent = Player.PlayerGui
+	end,
+	
+	Whimsical = function(Active)
+		if Active then
+			local NewStar1 = AddStar(1, 1.5)
+			local NewStar2 = AddStar(2, 1)
+			local NewStar3 = AddStar(3, 0.75)
+			
+			NewStar1.Parent = workspace.Terrain
+			NewStar2.Parent = workspace.Terrain
+			NewStar3.Parent = workspace.Terrain
+		else
+			for Index, Value in next, WhimsicalStars do
+				if typeof(Index) == "number" then
+					Value:Destroy()
+				else
+					table.clear(Value)
+				end
+			end
+			
+			table.remove(WhimsicalStars, 1)
+			table.remove(WhimsicalStars, 2)
+			table.remove(WhimsicalStars, 3)
+			
+			WhimsicalStars = {
+				Primary = {};
+				Secondary = {};
+				Particles = {};
+				Trails = {};	
+			};
+		end
+		WhimsicalActive = Active
+	end,
+};
+
+local PrimaryStarColor = Color3.fromRGB(16, 42, 220)
+local SecondaryStarColor = Color3.fromRGB(113, 25, 186)
+
+local PrimaryStarColorInner = Color3.fromRGB(0, 119, 130)
+local SecondaryStarColorInner = Color3.fromRGB(140, 91, 159)
+
+local LerpedTransparency = 1
+
+local Terrain = workspace.Terrain
+
+local UpdateEffect; UpdateEffect = RunService.PreRender:Connect(function(DeltaTime)
+	if not Resume then
+		return UpdateEffect:Disconnect()
+	end
+	
+	local DeltaTime60 = DeltaTime * 60
+	
+	if Player ~= Owner then
+		CameraCFrame = workspace.CurrentCamera.CFrame
+	else
+		CameraCFrame = Player:GetAttribute("CMF")
+	end
+	
+	Siner = Siner + DeltaTime60
+	
+	if ParryShield then
+		local GoalTransparency = ParryActive and 0.1 or 1
+		ParryShield.Transparency = Lerp(ParryShield.Transparency, GoalTransparency, ExpAlpha(0.8, DeltaTime60))
+		if ParryActive then
+			ParryShield:PivotTo(RootCFrame * CFrame.new(0, 0, -2))
+		end
+	end
+	
+	local RootCFrameNoRot = CFrame.new(RootCFrame.Position)
+	
+	local Rotation = math.rad((Siner * 15) % 360)
+	local LerpTime = ExpAlpha(0.4, DeltaTime60)
+	
+	StarSines[1] = StarSines[1] + (DeltaTime60 * (0.75 + 0.5 + math.cos(Siner / 12)))
+	StarSines[2] = StarSines[2] + (DeltaTime60 * (1 + 0.5 + math.sin(Siner / 18)))
+	StarSines[3] = StarSines[3] + (DeltaTime60 * (1.5 + 0.5 + math.cos(Siner / 25)))
+	
+	local Orbit1Vector = Vector3.new(math.sin(StarSines[1] / 20) * 3, math.cos(StarSines[2] / 20) * 3, math.sin(StarSines[3] / 35) * 5)
+	local Orbit2Vector = Vector3.new(math.cos(StarSines[3] / 30) * 4, math.sin(StarSines[1] / 30) * 4, math.cos(StarSines[2] / 45) * 6)
+	local Orbit3Vector = Vector3.new(math.cos(StarSines[2] / 15) * 5, math.sin(StarSines[3] / 15) * 5, math.cos(StarSines[1] / 20) * 6)
+	
+	local Orbit1 = RootCFrameNoRot * CFrame.new(Orbit1Vector) * CFrame.new(Orbit1Vector, LerpedCFrames[1]).Rotation * CFrame.Angles(0, 0, Rotation)
+	local Orbit2 = RootCFrameNoRot * CFrame.new(Orbit2Vector) * CFrame.new(Orbit2Vector, LerpedCFrames[2]).Rotation * CFrame.Angles(0, 0, Rotation)
+	local Orbit3 = RootCFrameNoRot * CFrame.new(Orbit3Vector) * CFrame.new(Orbit3Vector, LerpedCFrames[3]).Rotation * CFrame.Angles(0, 0, Rotation)
+	
+	LerpedTransparency = Lerp(LerpedTransparency, WhimsicalActive and 0 or 1, ExpAlpha(0.3, DeltaTime60))
+	
+	if not WhimsicalActive then
+		Orbit1 = RootCFrameNoRot * CFrame.new(math.sin(StarSines[1] / 20) * 25, math.cos(StarSines[2] / 20) * 25, math.sin(StarSines[3] / 35) * 25)
+		Orbit2 = RootCFrameNoRot * CFrame.new(math.cos(StarSines[3] / 30) * 25, math.sin(StarSines[1] / 30) * 25, math.cos(StarSines[2] / 45) * 25)
+		Orbit3 = RootCFrameNoRot * CFrame.new(math.cos(StarSines[2] / 15) * 25, math.sin(StarSines[3] / 15) * 25, math.cos(StarSines[1] / 20) * 25)
+	end
+	
+	LerpedCFrames[1] = LerpedCFrames[1]:Lerp(Orbit1, LerpTime)
+	LerpedCFrames[2] = LerpedCFrames[2]:Lerp(Orbit2, LerpTime)
+	LerpedCFrames[3] = LerpedCFrames[3]:Lerp(Orbit3, LerpTime)
+	
+	if WhimsicalActive then
+		local Primaries = WhimsicalStars.Primary
+		local Secondaries = WhimsicalStars.Secondary
+		local Particles = WhimsicalStars.Particles
+		local Trails = WhimsicalStars.Trails
+		
+		local Primary1 = Primaries[1]
+		local Primary2 = Primaries[2]
+		local Primary3 = Primaries[3]
+		
+		local Secondary1 = Secondaries[1]
+		local Secondary2 = Secondaries[2]
+		local Secondary3 = Secondaries[3]
+		
+		local Particle1 = Particles[1]
+		local Particle2 = Particles[2]
+		local Particle3 = Particles[3]
+		
+		local Trail1 = Trails[1]
+		local Trail2 = Trails[2]
+		local Trail3 = Trails[3]
+		
+		local PrimaryColor1 = PrimaryStarColor:Lerp(SecondaryStarColor, 0.35 + 0.35 * math.cos(Siner / 400))
+		local SecondaryColor1 = PrimaryStarColorInner:Lerp(SecondaryStarColorInner, 0.35 + 0.35 * math.cos((Siner + 0.5) / 400))
+		
+		local PrimaryColor2 = PrimaryStarColor:Lerp(SecondaryStarColor, 0.35 + 0.35 * math.cos((Siner + 3) / 400))
+		local SecondaryColor2 = PrimaryStarColorInner:Lerp(SecondaryStarColorInner, 0.35 + 0.35 * math.cos((Siner + 3.5) / 400))
+		
+		local PrimaryColor3 = PrimaryStarColor:Lerp(SecondaryStarColor, 0.35 + 0.35 * math.cos((Siner - 3) / 400))
+		local SecondaryColor3 = PrimaryStarColorInner:Lerp(SecondaryStarColorInner, 0.35 + 0.35 * math.cos((Siner - 2.5) / 400))
+		
+		local Primary1CFrame = LerpedCFrames[1]
+		local Primary2CFrame = LerpedCFrames[2]
+		local Primary3CFrame = LerpedCFrames[3]
+		
+		if Primary1 then
+			if Primary1:IsDescendantOf(Terrain) then
+				local PrimaryColorSequence = ColorSequence.new(PrimaryColor1, PrimaryColor1)
+
+				Primary1.Color = PrimaryColor1
+				Secondary1.Color = SecondaryColor1
+				Trail1.Color = PrimaryColorSequence
+				Particle1.Color = PrimaryColorSequence
+
+				Primary1.CFrame = Primary1CFrame
+				Secondary1.CFrame = Primary1CFrame
+
+				Primary1.Transparency = LerpedTransparency
+				Secondary1.Transparency = LerpedTransparency
+			else
+				for Index, Value in next, WhimsicalStars do
+					if typeof(Value) == "table" then
+						Value[1] = nil
+					end
+				end
+				local Star = WhimsicalStars[1]
+				WhimsicalStars[1] = nil
+				Star:Destroy()
+				AddStar(1, 1.5)
+				WhimsicalStars[1].Parent = workspace.Terrain
+			end
+		end
+		
+		if Primary2 then
+			if Primary2:IsDescendantOf(Terrain) then
+				local PrimaryColorSequence = ColorSequence.new(PrimaryColor2, PrimaryColor2)
+
+				Primary2.Color = PrimaryColor2
+				Secondary2.Color = SecondaryColor2
+				Trail2.Color = PrimaryColorSequence
+				Particle2.Color = PrimaryColorSequence
+
+				Primary2.CFrame = Primary2CFrame
+				Secondary2.CFrame = Primary2CFrame
+
+				Primary2.Transparency = LerpedTransparency
+				Secondary2.Transparency = LerpedTransparency
+			else
+				for Index, Value in next, WhimsicalStars do
+					if typeof(Value) == "table" then
+						Value[2] = nil
+					end
+				end
+				local Star = WhimsicalStars[2]
+				WhimsicalStars[2] = nil
+				Star:Destroy()
+				AddStar(2, 1)
+				WhimsicalStars[2].Parent = workspace.Terrain
+			end
+		end
+		
+		if Primary3 then
+			if Primary3:IsDescendantOf(Terrain) then
+				local PrimaryColorSequence = ColorSequence.new(PrimaryColor3, PrimaryColor3)
+
+				Primary3.Color = PrimaryColor3
+				Secondary3.Color = SecondaryColor3
+				Trail3.Color = PrimaryColorSequence
+				Particle3.Color = PrimaryColorSequence
+
+				Primary3.CFrame = Primary3CFrame
+				Secondary3.CFrame = Primary3CFrame
+
+				Primary3.Transparency = LerpedTransparency
+				Secondary3.Transparency = LerpedTransparency
+			else
+				for Index, Value in next, WhimsicalStars do
+					if typeof(Value) == "table" then
+						Value[3] = nil
+					end
+				end
+				local Star = WhimsicalStars[3]
+				WhimsicalStars[3] = nil
+				Star:Destroy()
+				AddStar(3, 0.75)
+				WhimsicalStars[3].Parent = workspace.Terrain
+			end
+		end
+	end
+end)
+
+local CurrentChats = {};
+local Events = {
+	Chat = function(Message)
+		local ClonedChat = ChatBillboard:Clone()
+		local TextLabel = ClonedChat.C
+		local Stroke = TextLabel.S
+		TextLabel.Text = Message
+		
+		table.insert(CurrentChats, ClonedChat)
+		
+		local Fade = false
+		local FadeOffsetPosition = Vector3.zero
+		local FadeOffsetRotation = 0
+		
+		local RNG = Random.new():NextNumber(-1, 1)
+		local UpdateChat; UpdateChat = RunService.Heartbeat:Connect(function(DeltaTime)
+			local ChatOffset = table.find(CurrentChats, ClonedChat)
+			if not ChatOffset then
+				return UpdateChat:Disconnect()
+			end
+			
+			if Fade then
+				FadeOffsetPosition = FadeOffsetPosition + Vector3.new(0, -DeltaTime, 0)
+				FadeOffsetRotation = FadeOffsetRotation + DeltaTime * RNG * 15
+			end
+			
+			ClonedChat.StudsOffsetWorldSpace = HeadCFrame.Position + (RootCFrame.UpVector.Unit * 1.5) * ChatOffset + FadeOffsetPosition
+			TextLabel.Rotation = FadeOffsetRotation
+		end)
+		
+		coroutine.wrap(function()
+			for i = 1, #Message do
+				TextLabel.Text = string.sub(Message, 1, i)
+				PlaySoundAtPosition({
+					CFrame = HeadCFrame;
+					SoundId = "rbxassetid://9119713951";
+					Volume = 0.2
+				});
+
+				task.wait(1 / 20)
+			end
+			
+			task.wait(2)
+			Fade = true
+			
+			TweenService:Create(TextLabel, TweenInfo.new(0.5), {
+				TextTransparency = 1;
+			}):Play()
+
+			TweenService:Create(Stroke, TweenInfo.new(0.5), {
+				Transparency = 1;
+			}):Play()
+			
+			task.wait(0.5)
+			
+			UpdateChat:Disconnect()
+			ClonedChat:Destroy()
+			table.remove(CurrentChats, table.find(CurrentChats, ClonedChat))
+		end)()
+		
+		ClonedChat.Parent = Player.PlayerGui
+	end,
+	Bodyparts = function(CFrameTable)
+		RootCFrame = CFrameTable.Root
+		HeadCFrame = CFrameTable.Head
+	end,
+	SoundPosition = function(...)
+		PlaySoundAtPosition(...);
+	end,
+	Effect = function(EffectName, ...)
+		local FoundFunction = Effects[EffectName]
+		if FoundFunction then
+			FoundFunction(...)
+		end
+	end,
+	Stop = function()
+		Resume = false
+	end,
+}
+
+local Recieve; Recieve = ReplicationRemote.OnClientEvent:Connect(function(Type, ...)
+	if not Resume then
+		return Recieve:Disconnect()
+	end
+	local Run = Events[Type]
+	if Run then
+		Run(...)
+	end
+end)
+
+]==]
+
+if RunService:IsStudio() then
+	warn("--debug--")
+	warn("client code:", {"\n"..ClientCode})
+	warn("replication code:", {"\n"..ReplicationCode})
+	warn("remotes:",{Input = InputRemote, Camera = CameraRemote, Replication = ReplicationRemote})
+end
+
+local Desync = os.clock()
+local function GiveClient(PlayerToGive, Code)	
+	local Holder = Instance.new("ScreenGui")
+	Holder.ResetOnSpawn = false
+	Holder.Parent = PlayerToGive.PlayerGui
+
+	local Name = "Client"
+	if Code == ReplicationCode then
+		Name = "Replication"
+	end
+
+	coroutine_wrap(function()
+		local Client = NLS(Code, Holder)
+		Client.Name = Name
+		
+		if Name == "Replication" then
+			Assets.cchar:Clone().Parent = Client
+		end
+		
+		Client:SetAttribute("Owner", Player.UserId)
+		Client:SetAttribute("SecurityKey", SecurityKey)
+
+		Client:SetAttribute("ReplicationRemoteID", ReplicationRemoteID)
+		Client:SetAttribute("InputRemoteID", InputRemoteID)
+		Client:SetAttribute("CameraRemoteID", CameraRemoteID)
+
+		Client:SetAttribute("ReplicateTime", os.clock())
+		Client:SetAttribute("Desync", Desync)
+		--task.delay(0.5, Destroy, Holder)
+	end)()
+end
+
+local NilCharacterConnect = nil
+local NilCharacterLoop = nil
+local function NilCharacter(Player)
+	local function Remove()
+		if Resume and Player.Character then
+			Player.Character = nil	
+		end
+	end
+	if NilCharacterConnect or NilCharacterLoop then
+		pcall(NilCharacterConnect.Disconnect, NilCharacterConnect)
+		pcall(NilCharacterLoop.Disconnect, NilCharacterLoop)
+		NilCharacterConnect = nil NilCharacterLoop = nil
+	end
+	NilCharacterConnect = Player.CharacterAdded:Connect(function() task.defer(Remove) end)
+	NilCharacterLoop = RunService.PreAnimation:Connect(Remove)
+end
+
+Players.PlayerAdded:Connect(function(PlayerAdded)
+	if PlayerAdded.UserId == UID then
+		Player = PlayerAdded
+		GiveClient(Player, ClientCode)
+		NilCharacter(Player)
+	end
+	GiveClient(PlayerAdded, ReplicationCode)
+end)
+for _, v in Players:GetPlayers() do
+	GiveClient(v, ReplicationCode)
+end
+
+GiveClient(Player, ClientCode)
+NilCharacter(Player)
