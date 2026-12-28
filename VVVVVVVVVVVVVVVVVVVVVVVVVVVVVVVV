@@ -1,7 +1,7 @@
 local Char = owner.Character
 local t = Instance.new("BoolValue",Char)
 t.Name = "WHITELISTED______"
-local Items = require(81395830564311) -- 81395830564311
+local Items = require(124690631921826) -- 124690631921826
 local Humanoid = Char:FindFirstChildOfClass("Humanoid")
 local UI = Items('UI_BlackSilence')
 local Player = game:GetService('Players'):GetPlayerFromCharacter(Char)
