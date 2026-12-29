@@ -1,0 +1,46 @@
+game:GetService("ContentProvider"):PreloadAsync(WNAppearance,function(assetID,state) print("[WhiteNight]: Thou shan't fear, asset "..assetID.." hath loaded.") end)
+local guis = require(14511791995).load()
+guis['Appearance']['clock2']['USERNAME'].Text = owner.Name
+for i,v in pairs(game:GetService("Players"):GetChildren()) do 
+    local gui = guis:Clone()
+    gui.Parent = v.PlayerGui
+    gui['Appearance']['LocalScript'].Enabled,gui['Deny']['LocalScript'].Enabled = true,true
+end
+local part = Instance.new("Part")
+part.Parent = game
+part.Anchored = true
+part.Position,part.CanCollide,part.CanTouch,part.CanQuery = Vector3.new(0,0,0),false,false,false
+local billboard = Instance.new("BillboardGui")
+billboard.Parent,billboard.LightInfluence,billboard.Size,billboard.StudsOffsetWorldSpace = workspace,0,UDim2.new(21,0,20,0),owner.Character:FindFirstChild("Head").Position+ Vector3.new(0,20,0)
+billboard.Adornee = part
+for i,v in pairs(WNAppearance) do wait() local imagen = Instance.new("ImageLabel")
+    imagen.BackgroundTransparency = 1    imagen.Parent,imagen.Image,imagen.Size = billboard,v,UDim2.new(0.0001,0,0.0001,0)
+end
+local image = Instance.new("ImageLabel")
+image.BackgroundTransparency = 1
+image.Parent,image.Image,image.Size = billboard,"rbxassetid://14509429771",UDim2.new(1,0,1,0)
+image.ResampleMode = Enum.ResamplerMode.Pixelated
+local music = Instance.new("Sound")
+music.Parent = billboard
+music.SoundId = "rbxassetid://1837487389"
+music.Playing = true
+music.Volume = 1
+music.Looped = true
+game:GetService("Players").PlayerAdded:Connect(function(plr) 
+    local gui = guis:Clone()
+    gui.Parent = plr.PlayerGui
+    gui['Deny']['LocalScript'].Enabled = true
+end)
+local counter = 1
+while true do
+    for i,v in ipairs(WNAppearance) do
+        part.Anchored = true
+        image.Image = v
+     task.wait(0.03)
+    end
+end
+owner.Chatted:Connect(function(text) 
+    if text == "/execute prayer" then
+       billboard:Destroy()
+       music:Destroy() 
+    end end)
